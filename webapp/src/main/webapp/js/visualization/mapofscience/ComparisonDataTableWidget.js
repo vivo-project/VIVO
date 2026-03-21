@@ -64,12 +64,14 @@ var ComparisonDataTableWidget = Class.extend({
 		/* Create filter */
 		var dom = me.dom;
 		var filter = $('<div class="science-areas-filter" role="tablist" aria-orientation="horizontal">' +
-	    	'<span id="' + dom.firstFilterID + '" role="tab" aria-selected="true" aria-controls="comparisonDatatable" tabindex="0" class="' + dom.filterOptionClass + ' ' + dom.activeFilterClass + '">' + dom.firstFilterLabel + '</span>'+
-	    	/* This is temporary removed due to the person's publications mapping rate is too low to be displayed.
-		    	' | ' +
-		    	'<span id="' + dom.secondFilterID + '" role="tab" aria-selected="false" aria-controls="comparisonDatatable" tabindex="-1" class="' + dom.filterOptionClass + '">' + dom.secondFilterLabel + '</span>' +
-	    	*/
-	    	'<img class="' + dom.filterInfoIconClass + '" id="comparisonImageIconTwo" src="'+ infoIconUrl +'" alt="' + i18nStrings.infoIconString + '" title="" /></div>');
+			'<span id="' + dom.firstFilterID + '" role="tab" aria-selected="true" aria-controls="comparisonDatatable" tabindex="0" class="' + dom.filterOptionClass + ' ' + dom.activeFilterClass + '">' + dom.firstFilterLabel + '</span>'+
+			/* This is temporary removed due to the person's publications mapping rate is too low to be displayed.
+				' | ' +
+				'<span id="' + dom.secondFilterID + '" role="tab" aria-selected="false" aria-controls="comparisonDatatable" tabindex="-1" class="' + dom.filterOptionClass + '">' + dom.secondFilterLabel + '</span>' +
+			*/
+			'<button id="comparisonImageIconTwo" aria-label="' + i18nStrings.infoIconString + '" class="nostyle">' +
+				'<img class="' + dom.filterInfoIconClass + '" src="'+ infoIconUrl +'" alt="' + i18nStrings.infoIconString + '" title="" aria-hidden="true" />' +
+			'</button></div>');
 		me.tableDiv.append(filter);
 
 		const tooltipDataComparisonImageIconTwo = {
@@ -209,8 +211,12 @@ var ComparisonDataTableWidget = Class.extend({
 		/* Create search box */
 		var searchInputBox = $("." + me.dom.searchBarParentContainerClass).find("input[type=text]");
 		searchInputBox.css("width", "140px");
-		searchInputBox.after("<span id='comparison-reset-search' title='" + i18nStrings.clearSearchQuery + "'>X</span>"
-								+ "<img class='comparisonFilterInfoIcon' id='comparisonSearchInfoIcon' src='" + infoIconUrl + "' alt='" + i18nStrings.infoIconString + "' title='' />");
+		searchInputBox.after(
+			"<span id='comparison-reset-search' title='" + i18nStrings.clearSearchQuery + "'>X</span>"
+			+ "<button id='comparisonSearchInfoIcon' aria-label='" + i18nStrings.infoIconString + "' class='nostyle'>"
+			+ "<img class='comparisonFilterInfoIcon' src='" + infoIconUrl + "' alt='" + i18nStrings.infoIconString + "' title='' aria-hidden='true' />"
+			+ "</button>"
+		);
 		$( document ).on('click', "#comparison-reset-search", function() {
 			me.widget.fnFilter("");
 		});
