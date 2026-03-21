@@ -22,9 +22,9 @@
                 </button>
   				<#if checkNamesResult?has_content >
 					
-                    <button type="button" id="qrIcon" class="nostyle" aria-label="${i18n().qr_icon_label}">
+                    <button id="qrIcon" class="nostyle" aria-label="${i18n().uri_icon_label}">
 					    <img src="${urls.images}/individual/qr_icon.png" alt="${i18n().qr_icon}" aria-hidden="true" />
-                    </button>
+                    </button
                 	<span id="qrCodeImage" class="hidden">${qrCodeLinkedImage!}
 						<button type="button" class="qrCloseLink nostyle">${i18n().close_capitalized}</button>
 					</span>
