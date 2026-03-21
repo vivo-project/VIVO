@@ -23,8 +23,8 @@ corresponding changes in the included Templates. -->
 
 <div id="map-of-science-info" class="hide-dom-on-init"> ${i18n().explore_activity} (<span id="mapped-publications" style="font-weight: bold"></span> ${i18n().publications}) ${i18n().across_subdisciplines} 
 	<button id="imageIconOne" class="nostyle" aria-label="${i18n().info_icon}">
-        <img class="filterInfoIcon" src="${urls.images}/iconInfo.png"
-            alt="${i18n().info_icon}" aria-hidden="true" />
+        <img class="filterInfoIcon" src="${urls.images}/iconInfo.png" 
+            alt="${i18n().info_icon}" aria-hidden="true" /> 
     </button>
 </div>
 </div>
@@ -60,7 +60,7 @@ corresponding changes in the included Templates. -->
 
         <button id="compareInfoIcon" class="nostyle" aria-label="${i18n().info_icon}">
     	    <img class="filterInfoIcon" src="${urls.images}/iconInfo.png" alt="${i18n().info_icon}" title="" aria-hidden="true"/>
-        </button>
+        </button>        
         <br><br>
     </div>
     
