@@ -3491,6 +3491,14 @@ uil-data:manage_editors.VIVO
         uil:hasKey      "manage_editors" ;
         uil:hasPackage  "VIVO-languages" .
 
+uil-data:manage_positions.VIVO
+        rdf:type         owl:NamedIndividual ;
+        rdf:type         uil:UILabel ;
+        rdfs:label       "Manage Positions"@en-US ;
+        uil:hasApp      "VIVO" ;
+        uil:hasKey      "manage_positions" ;
+        uil:hasPackage  "VIVO-languages" .
+
 uil-data:the_capitalized.VIVO
         rdf:type         owl:NamedIndividual ;
         rdf:type         uil:UILabel ;
