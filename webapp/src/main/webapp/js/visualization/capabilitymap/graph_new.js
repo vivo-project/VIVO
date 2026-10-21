@@ -639,12 +639,12 @@ var ipretResults = function(results) {
 var disableSubButton = function() {
     subButton.disabled = true;
     $("#sExpand").attr("disabled", true);
-    $("#resetButton").val(i18nStringsCap.pause);
+    $("#resetButton").val(i18nStringsCap.pause).attr("aria-label", i18nStringsCap.pause);
 }
 var enableSubButton = function() {
     subButton.disabled = false;
     $("#sExpand").attr("disabled", false);
-    $("#resetButton").val(i18nStringsCap.reset);
+    $("#resetButton").val(i18nStringsCap.reset).attr("aria-label", i18nStringsCap.reset);
 }
 var getLinkColor = function() {
     var linkColor = $("#linkColor").val();
