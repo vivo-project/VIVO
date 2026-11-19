@@ -32,7 +32,7 @@
 // -----------------------------------------------------------------------------
 // Globals
 var egoURI = "${egoURI}";
-var unEncodedEgoURI = "${egoURIParam}";
+var unEncodedEgoURI = "${egoURIParam?js_string}";
 var egoCoInvestigationDataFeederURL = "${egoCoInvestigationDataFeederURL}";
 var egoCoInvestigatorsListDataFileURL = "${egoCoInvestigatorsListDataFileURL}";
 
@@ -75,7 +75,7 @@ $(document).ready(function(){
     processProfileInformation("ego_label",
                               "ego_moniker",
                               "ego_profile_image",
-                              JSON.parse(getWellFormedURLs("${egoURIParam}", "profile_info")));
+                              JSON.parse(getWellFormedURLs("${egoURIParam?js_string}", "profile_info")));
 
     <#if (numOfCoInvestigations?? && numOfCoInvestigations <= 0) || (numOfInvestigators?? && numOfInvestigators <= 0) >
             if ($('#ego_label').text().length > 0) {
@@ -85,7 +85,7 @@ $(document).ready(function(){
 
     $.ajax({
         url: "${urls.base}/visualizationAjax",
-        data: ({vis: "utilities", vis_mode: "SHOW_AUTHORSHIP_LINK", uri: '${egoURIParam}'}),
+        data: ({vis: "utilities", vis_mode: "SHOW_AUTHORSHIP_LINK", uri: '${egoURIParam?js_string}'}),
         dataType: "json",
         success:function(data){
 
