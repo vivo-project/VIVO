@@ -31,7 +31,8 @@ ${stylesheets.add(
         view: '${i18n().view?js_string}',
         capability_map_remove_person: '${i18n().capability_map_remove_person?js_string}',
         capability_map_svg_title: '${i18n().capability_map_svg_title?js_string}',
-        capability_map_svg_desc: '${i18n().capability_map_svg_desc?js_string}'
+        capability_map_svg_desc: '${i18n().capability_map_svg_desc?js_string}',
+        refresh: '${i18n().refresh?js_string}'
     };
     var contextPath = "${urls.base}";
     $(document).ready(function() {
