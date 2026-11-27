@@ -16,7 +16,9 @@ PREFIX dcterms:    <http://purl.org/dc/terms/>
 
 SELECT ?resource
        ?startDate
+       ?startPrecision
        ?endDate
+       ?endPrecision
        ?position
        ?department
        ?institution
@@ -69,11 +71,13 @@ WHERE {
         OPTIONAL {
             ?interval vivo:start ?startDT .
             ?startDT vivo:dateTime ?startDate .
+            OPTIONAL { ?startDT vivo:dateTimePrecision ?startPrecision . }
         }
 
         OPTIONAL {
             ?interval vivo:end ?endDT .
             ?endDT vivo:dateTime ?endDate .
+            OPTIONAL { ?endDT vivo:dateTimePrecision ?endPrecision . }
         }
     }
 }

@@ -16,7 +16,9 @@ SELECT ?resource
        ?institution
        ?institutionName
        ?startDate
+       ?startPrecision
        ?endDate
+       ?endPrecision
        ?city
        ?region
        ?country
@@ -60,11 +62,13 @@ WHERE {
         OPTIONAL {
             ?interval vivo:start ?startDT .
             ?startDT vivo:dateTime ?startDate .
+            OPTIONAL { ?startDT vivo:dateTimePrecision ?startPrecision . }
         }
 
         OPTIONAL {
             ?interval vivo:end ?endDT .
             ?endDT vivo:dateTime ?endDate .
+            OPTIONAL { ?endDT vivo:dateTimePrecision ?endPrecision . }
         }
     }
 }

@@ -37,4 +37,3 @@ WHERE {
         ?resource vitro:mostSpecificType vivo:FacultyPosition .
     }
 }
-ORDER BY ?resource

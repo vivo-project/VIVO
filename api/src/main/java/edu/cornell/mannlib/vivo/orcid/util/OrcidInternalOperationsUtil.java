@@ -19,34 +19,28 @@ import edu.cornell.mannlib.vitro.webapp.modelaccess.ModelAccess;
 import edu.cornell.mannlib.vitro.webapp.modelaccess.ModelNames;
 import edu.cornell.mannlib.vivo.orcid.OrcidIdDataGetter;
 import org.apache.jena.ontology.OntModel;
+import org.apache.jena.rdf.model.Model;
+import org.apache.jena.rdf.model.ModelFactory;
+import org.apache.jena.rdf.model.Property;
 import org.apache.jena.rdf.model.RDFNode;
 import org.apache.jena.rdf.model.Resource;
 import org.apache.jena.rdf.model.ResourceFactory;
 import org.apache.jena.rdf.model.StmtIterator;
-import org.apache.jena.rdf.model.impl.StatementImpl;
+import org.apache.jena.shared.Lock;
 import org.apache.jena.vocabulary.OWL;
 import org.apache.jena.vocabulary.RDF;
 
 public class OrcidInternalOperationsUtil {
 
-    public static String ACCESS_TOKEN_PROPERTY = "http://vivoweb.org/ontology/core#orcidAccessToken";
-
-    public static String REFRESH_TOKEN_PROPERTY = "http://vivoweb.org/ontology/core#refreshToken";
-
-    public static String TOKEN_EXPIRES_IN_PROPERTY = "http://vivoweb.org/ontology/core#tokenExpiresIn";
-
-    public static String TOKEN_CREATED_AT_PROPERTY = "http://vivoweb.org/ontology/core#tokenCreatedAt";
-
-    public static String PUSHED_TO_ORCID_REPOSITORY = "http://vivoweb.org/ontology/core#pushedToOrcidRepository";
-
-    public static String ORCID_PUT_CODE = "http://vivoweb.org/ontology/core#orcidPutCode";
-
-    public static String ALLOW_PUSH_PROPERTY = VitroVocabulary.vitroURI + "allowedPush";
-
     private static final String ENCRYPTION_ALGORITHM = "AES";
-
     private static final String ENCRYPTION_TRANSFORMATION = "AES/ECB/PKCS5Padding";
-
+    public static String ACCESS_TOKEN_PROPERTY = "http://vivoweb.org/ontology/core#orcidAccessToken";
+    public static String REFRESH_TOKEN_PROPERTY = "http://vivoweb.org/ontology/core#refreshToken";
+    public static String TOKEN_EXPIRES_IN_PROPERTY = "http://vivoweb.org/ontology/core#tokenExpiresIn";
+    public static String TOKEN_CREATED_AT_PROPERTY = "http://vivoweb.org/ontology/core#tokenCreatedAt";
+    public static String PUSHED_TO_ORCID_REPOSITORY = "http://vivoweb.org/ontology/core#pushedToOrcidRepository";
+    public static String ORCID_PUT_CODE = "http://vivoweb.org/ontology/core#orcidPutCode";
+    public static String ALLOW_PUSH_PROPERTY = VitroVocabulary.vitroURI + "allowedPush";
 
     private static OntModel getOntModel(boolean isAboxAssertions) {
         ContextModelAccess cma = ModelAccess.getInstance();
@@ -61,115 +55,48 @@ public class OrcidInternalOperationsUtil {
         Resource person = ontologyModel.createResource(individualUri);
         Resource orcid = ontologyModel.createResource(orcidUri);
 
-        // person → orcidId → orcid
-        saveModelStatement(
-            ontologyModel,
-            new StatementImpl(
-                person,
-                ResourceFactory.createProperty(OrcidIdDataGetter.ORCID_ID),
-                orcid
-            ));
-
-        // orcid → confirmedOrcidId → person
-        saveModelStatement(
-            ontologyModel,
-            new StatementImpl(
-                orcid,
-                ResourceFactory.createProperty(OrcidIdDataGetter.ORCID_IS_CONFIRMED),
-                person
-            ));
-
-        // orcid rdf:type owl:Thing
-        saveModelStatement(
-            ontologyModel,
-            new StatementImpl(
-                orcid,
-                RDF.type,
-                OWL.Thing
-            ));
+        replaceValues(ontologyModel,
+            new PropertyValue(person, ResourceFactory.createProperty(OrcidIdDataGetter.ORCID_ID), orcid),
+            new PropertyValue(orcid, ResourceFactory.createProperty(OrcidIdDataGetter.ORCID_IS_CONFIRMED), person),
+            new PropertyValue(orcid, RDF.type, OWL.Thing)
+        );
     }
 
     public static void updateOrcidCredentialsForUser(String individualUri, String accessToken, String refreshToken,
                                                      int expiresIn) {
-        OntModel ontologyModel = getOntModel(false);
         Resource personResource = ResourceFactory.createResource(individualUri);
-
-        saveModelStatement(
-            ontologyModel,
-            new StatementImpl(
-                personResource,
-                ResourceFactory.createProperty(ACCESS_TOKEN_PROPERTY),
-                ResourceFactory.createTypedLiteral(encryptSecret(accessToken))
-            ));
-
-        saveModelStatement(
-            ontologyModel,
-            new StatementImpl(
-                personResource,
-                ResourceFactory.createProperty(REFRESH_TOKEN_PROPERTY),
-                ResourceFactory.createTypedLiteral(encryptSecret(refreshToken))
-            ));
-
-        saveModelStatement(
-            ontologyModel,
-            new StatementImpl(
-                personResource,
-                ResourceFactory.createProperty(TOKEN_EXPIRES_IN_PROPERTY),
-                ResourceFactory.createTypedLiteral(expiresIn)
-            ));
-
         long tokenCreationTime = Instant.now().getEpochSecond();
-        saveModelStatement(
-            ontologyModel,
-            new StatementImpl(
-                personResource,
-                ResourceFactory.createProperty(TOKEN_CREATED_AT_PROPERTY),
-                ResourceFactory.createTypedLiteral(tokenCreationTime)
-            ));
+
+        replaceValues(getOntModel(false),
+            new PropertyValue(personResource, ResourceFactory.createProperty(ACCESS_TOKEN_PROPERTY),
+                ResourceFactory.createTypedLiteral(encryptSecret(accessToken))),
+            new PropertyValue(personResource, ResourceFactory.createProperty(REFRESH_TOKEN_PROPERTY),
+                ResourceFactory.createTypedLiteral(encryptSecret(refreshToken))),
+            new PropertyValue(personResource, ResourceFactory.createProperty(TOKEN_EXPIRES_IN_PROPERTY),
+                ResourceFactory.createTypedLiteral(expiresIn)),
+            new PropertyValue(personResource, ResourceFactory.createProperty(TOKEN_CREATED_AT_PROPERTY),
+                ResourceFactory.createTypedLiteral(tokenCreationTime))
+        );
     }
 
     public static void removeOrcidCredentialsForUser(String individualUri) {
-        OntModel ontologyModel = getOntModel(false);
         Resource personResource = ResourceFactory.createResource(individualUri);
 
-        ontologyModel.removeAll(
-            personResource,
-            ResourceFactory.createProperty(ACCESS_TOKEN_PROPERTY),
-            null
+        replaceValues(getOntModel(false),
+            new PropertyValue(personResource, ResourceFactory.createProperty(ACCESS_TOKEN_PROPERTY), null),
+            new PropertyValue(personResource, ResourceFactory.createProperty(REFRESH_TOKEN_PROPERTY), null),
+            new PropertyValue(personResource, ResourceFactory.createProperty(TOKEN_EXPIRES_IN_PROPERTY), null),
+            new PropertyValue(personResource, ResourceFactory.createProperty(TOKEN_CREATED_AT_PROPERTY), null),
+            new PropertyValue(personResource, ResourceFactory.createProperty(ALLOW_PUSH_PROPERTY),
+                ResourceFactory.createTypedLiteral(false))
         );
-
-        ontologyModel.removeAll(
-            personResource,
-            ResourceFactory.createProperty(REFRESH_TOKEN_PROPERTY),
-            null
-        );
-
-        ontologyModel.removeAll(
-            personResource,
-            ResourceFactory.createProperty(TOKEN_EXPIRES_IN_PROPERTY),
-            null
-        );
-
-        ontologyModel.removeAll(
-            personResource,
-            ResourceFactory.createProperty(TOKEN_CREATED_AT_PROPERTY),
-            null
-        );
-
-        setAllowPushStatusForIndividual(individualUri, false);
     }
 
     public static void setAllowPushStatusForIndividual(String individualUri, boolean status) {
-        OntModel ontologyModel = getOntModel(false);
-        Resource personResource = ResourceFactory.createResource(individualUri);
-
-        saveModelStatement(
-            ontologyModel,
-            new StatementImpl(
-                personResource,
-                ResourceFactory.createProperty(ALLOW_PUSH_PROPERTY),
-                ResourceFactory.createTypedLiteral(status)
-            ));
+        replaceValues(getOntModel(false),
+            new PropertyValue(ResourceFactory.createResource(individualUri),
+                ResourceFactory.createProperty(ALLOW_PUSH_PROPERTY), ResourceFactory.createTypedLiteral(status))
+        );
     }
 
     public static boolean getAllowPushStatusForIndividual(String individualUri) {
@@ -281,26 +208,51 @@ public class OrcidInternalOperationsUtil {
         }
     }
 
-    private static void saveModelStatement(OntModel ontologyModel, StatementImpl statement) {
-        ontologyModel.removeAll(
-            statement.getSubject(),
-            statement.getPredicate(),
-            null
-        );
+    private static void replaceValues(OntModel ontologyModel, PropertyValue... values) {
+        Model additions = ModelFactory.createDefaultModel();
+        Model removals = ModelFactory.createDefaultModel();
 
-        ontologyModel.add(
-            statement
-        );
+        ontologyModel.enterCriticalSection(Lock.WRITE);
+        try {
+            for (PropertyValue value : values) {
+                removals.add(ontologyModel.listStatements(value.subject, value.property, (RDFNode) null));
+
+                if (value.object != null) {
+                    additions.add(value.subject, value.property, value.object);
+                }
+            }
+
+            Model toRemove = removals.difference(additions);
+            Model toAdd = additions.difference(removals);
+
+            if (!toRemove.isEmpty()) {
+                ontologyModel.remove(toRemove);
+            }
+
+            if (!toAdd.isEmpty()) {
+                ontologyModel.add(toAdd);
+            }
+        } finally {
+            ontologyModel.leaveCriticalSection();
+        }
     }
 
     public static void setPushed(String resourceUri, boolean pushed) {
-        OntModel ontologyModel = getOntModel(false);
+        replaceValues(getOntModel(false),
+            new PropertyValue(ResourceFactory.createResource(resourceUri),
+                ResourceFactory.createProperty(PUSHED_TO_ORCID_REPOSITORY), ResourceFactory.createTypedLiteral(pushed))
+        );
+    }
 
-        saveModelStatement(ontologyModel, new StatementImpl(
-            ResourceFactory.createResource(resourceUri),
-            ResourceFactory.createProperty(PUSHED_TO_ORCID_REPOSITORY),
-            ResourceFactory.createTypedLiteral(pushed)
-        ));
+    public static void markAsPushed(String resourceUri, String updateCode) {
+        Resource resource = ResourceFactory.createResource(resourceUri);
+
+        replaceValues(getOntModel(false),
+            new PropertyValue(resource, ResourceFactory.createProperty(PUSHED_TO_ORCID_REPOSITORY),
+                ResourceFactory.createTypedLiteral(true)),
+            new PropertyValue(resource, ResourceFactory.createProperty(ORCID_PUT_CODE),
+                ResourceFactory.createTypedLiteral(updateCode))
+        );
     }
 
     public static boolean wasResourcePushedInPast(String resourceUri) {
@@ -316,13 +268,10 @@ public class OrcidInternalOperationsUtil {
     }
 
     public static void setOrcidUpdateCode(String resourceUri, String updateCode) {
-        OntModel ontologyModel = getOntModel(false);
-
-        saveModelStatement(ontologyModel, new StatementImpl(
-            ResourceFactory.createResource(resourceUri),
-            ResourceFactory.createProperty(ORCID_PUT_CODE),
-            ResourceFactory.createTypedLiteral(updateCode)
-        ));
+        replaceValues(getOntModel(false),
+            new PropertyValue(ResourceFactory.createResource(resourceUri),
+                ResourceFactory.createProperty(ORCID_PUT_CODE), ResourceFactory.createTypedLiteral(updateCode))
+        );
     }
 
     @Nullable
@@ -360,5 +309,21 @@ public class OrcidInternalOperationsUtil {
         }
 
         return null;
+    }
+
+    private static final class PropertyValue {
+
+        private final Resource subject;
+
+        private final Property property;
+
+        private final RDFNode object;
+
+
+        private PropertyValue(Resource subject, Property property, RDFNode object) {
+            this.subject = subject;
+            this.property = property;
+            this.object = object;
+        }
     }
 }

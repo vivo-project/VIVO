@@ -21,6 +21,7 @@ SELECT ?resource
        ?magazine
        ?newspaper
        ?publicationDate
+       ?publicationDatePrecision
        ?urlValue
        ?abstract
        ?performance
@@ -32,12 +33,7 @@ SELECT ?resource
        ?isbn13
        ?book
        ?bookTitle
-       ?authorEmails
-       ?authors
-       ?authorRoles
-       ?authorRanks
-       ?authorOrcidIds
-       ?allTypes
+       ?matchingTypes
 WHERE {
 
     %1$s
@@ -55,9 +51,10 @@ WHERE {
     OPTIONAL {
         {
             SELECT ?resource
-                   (GROUP_CONCAT(STR(?type); SEPARATOR="; ") AS ?allTypes)
+                   (GROUP_CONCAT(DISTINCT STR(?type); SEPARATOR="; ") AS ?matchingTypes)
             WHERE {
                 %1$s
+                %2$s
 
                 ?resource rdf:type ?type .
             }
@@ -78,6 +75,10 @@ WHERE {
     OPTIONAL {
         ?resource vivo:dateTimeValue ?dtValue .
         ?dtValue vivo:dateTime ?publicationDate .
+
+        OPTIONAL {
+            ?dtValue vivo:dateTimePrecision ?publicationDatePrecision .
+        }
     }
 
     OPTIONAL {
@@ -125,63 +126,6 @@ WHERE {
 
         OPTIONAL {
             ?book rdfs:label ?bookTitle .
-        }
-    }
-
-    OPTIONAL {
-        {
-            SELECT ?resource
-                   (GROUP_CONCAT(?authorName;             SEPARATOR="; ") AS ?authors)
-                   (GROUP_CONCAT(?authorEmailWithDefault; SEPARATOR="; ") AS ?authorEmails)
-                   (GROUP_CONCAT(?authorRole;             SEPARATOR="; ") AS ?authorRoles)
-                   (GROUP_CONCAT(?authorRank;             SEPARATOR="; ") AS ?authorRanks)
-                   (GROUP_CONCAT(?orcidIdWithDefault;     SEPARATOR="; ") AS ?authorOrcidIds)
-            WHERE {
-                {
-                    SELECT DISTINCT ?resource ?anyAuthorship ?authorName ?authorEmailWithDefault ?authorRole ?authorRank ?orcidIdWithDefault
-                    WHERE {
-                        %1$s
-
-                        ?resource vivo:relatedBy ?anyAuthorship .
-                        ?anyAuthorship vivo:relates ?author .
-                        ?author a foaf:Person .
-
-                        OPTIONAL {
-                            ?author rdfs:label ?authorName .
-                        }
-
-                        OPTIONAL {
-                            ?author obo:ARG_2000028 ?vcardIndividual .
-                            ?vcardIndividual vcard:hasEmail ?emailNode .
-                            ?emailNode vcard:email ?authorEmail .
-                        }
-
-                        BIND(COALESCE(?authorEmail, "NONE") AS ?authorEmailWithDefault)
-
-                        OPTIONAL {
-                            ?anyAuthorship a ?authorRole .
-                            FILTER(
-                                ?authorRole = vivo:Authorship ||
-                                ?authorRole = vivo:Editorship
-                            )
-                        }
-
-                        OPTIONAL {
-                            ?anyAuthorship vivo:rank ?authorRank .
-                        }
-
-                        OPTIONAL {
-                            ?author vivo:orcidId ?orcidNode .
-                            OPTIONAL {
-                                ?orcidNode vivo:confirmedOrcidId ?orcidId .
-                            }
-                        }
-
-                        BIND(COALESCE(?orcidNode, "NONE") AS ?orcidIdWithDefault)
-                    }
-                }
-            }
-            GROUP BY ?resource
         }
     }
 }
