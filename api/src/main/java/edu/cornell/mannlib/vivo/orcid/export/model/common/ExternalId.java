@@ -17,7 +17,8 @@ public class ExternalId {
     private String externalIdRelationship;
 
 
-    public ExternalId() {}
+    public ExternalId() {
+    }
 
     public ExternalId(String externalIdType, String externalIdValue, ContentValue externalIdUrl,
                       String externalIdRelationship) {

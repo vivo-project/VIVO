@@ -10,7 +10,8 @@ public class BaseEntityDTO {
     private Integer putCode;
 
 
-    public BaseEntityDTO() {}
+    public BaseEntityDTO() {
+    }
 
     public Integer getPutCode() {
         return putCode;

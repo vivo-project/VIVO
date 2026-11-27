@@ -8,7 +8,6 @@ import static edu.cornell.mannlib.vivo.orcid.controller.OrcidConfirmationState.P
 import static edu.cornell.mannlib.vivo.orcid.controller.OrcidConfirmationState.Progress.GOT_PROFILE;
 import static edu.cornell.mannlib.vivo.orcid.controller.OrcidConfirmationState.Progress.ID_ALREADY_PRESENT;
 
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 

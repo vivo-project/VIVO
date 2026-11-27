@@ -48,33 +48,28 @@ import org.apache.commons.logging.LogFactory;
  */
 @WebServlet(name = "OrcidIntegrationController", urlPatterns = {"/orcid/*"})
 public class OrcidIntegrationController extends FreemarkerHttpServlet {
+    public final static String PATH_DEFAULT = "orcid";
+    public static final String PROPERTY_EXTERNAL_ID_COMMON_NAME = "orcid.externalIdCommonName";
+    public static final String DEFAULT_EXTERNAL_ID_COMMON_NAME = "VIVO Identifier";
+    final static String TEMPLATE_CONFIRM = "orcidConfirm.ftl";
     private static final Log log = LogFactory
         .getLog(OrcidIntegrationController.class);
-
     private final static String PATHINFO_CALLBACK = "/callback";
     private final static String PATHINFO_AUTH_AUTHENTICATE = "/getAuthticateAuth";
+    final static String PATH_AUTH_AUTHENTICATE = path(PATHINFO_AUTH_AUTHENTICATE);
     private final static String PATHINFO_READ_PROFILE = "/readProfile";
+    final static String PATH_READ_PROFILE = path(PATHINFO_READ_PROFILE);
     private final static String PATHINFO_AUTH_EXTERNAL_ID = "/authExternalId";
+    final static String PATH_AUTH_EXTERNAL_ID = path(PATHINFO_AUTH_EXTERNAL_ID);
     private final static String PATHINFO_ADD_EXTERNAL_ID = "/addExternalId";
+    final static String PATH_ADD_EXTERNAL_ID = path(PATHINFO_ADD_EXTERNAL_ID);
     private final static String PATHINFO_ALLOW_PUSH = "/allowPush";
     private final static String PATHINFO_DISALLOW_PUSH = "/disallowPush";
     private final static String PATHINFO_SYNC_NOW = "/syncNow";
 
-    public final static String PATH_DEFAULT = "orcid";
-
-    final static String PATH_AUTH_AUTHENTICATE = path(PATHINFO_AUTH_AUTHENTICATE);
-    final static String PATH_READ_PROFILE = path(PATHINFO_READ_PROFILE);
-    final static String PATH_AUTH_EXTERNAL_ID = path(PATHINFO_AUTH_EXTERNAL_ID);
-    final static String PATH_ADD_EXTERNAL_ID = path(PATHINFO_ADD_EXTERNAL_ID);
-
     static String path(String pathInfo) {
         return PATH_DEFAULT + pathInfo;
     }
-
-    final static String TEMPLATE_CONFIRM = "orcidConfirm.ftl";
-
-    public static final String PROPERTY_EXTERNAL_ID_COMMON_NAME = "orcid.externalIdCommonName";
-    public static final String DEFAULT_EXTERNAL_ID_COMMON_NAME = "VIVO Identifier";
 
     /**
      * Get in before FreemarkerHttpServlet for special handling.

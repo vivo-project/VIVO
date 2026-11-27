@@ -48,12 +48,11 @@ import org.apache.jena.rdf.model.Resource;
  * </pre>
  */
 public class OrcidIdDataGetter implements DataGetter {
-    private static final Log log = LogFactory.getLog(OrcidIdDataGetter.class);
-
-    private static final Map<String, Object> EMPTY_RESULT = Collections
-        .emptyMap();
     public static final String ORCID_ID = "http://vivoweb.org/ontology/core#orcidId";
     public static final String ORCID_IS_CONFIRMED = "http://vivoweb.org/ontology/core#confirmedOrcidId";
+    private static final Log log = LogFactory.getLog(OrcidIdDataGetter.class);
+    private static final Map<String, Object> EMPTY_RESULT = Collections
+        .emptyMap();
     private static final String QUERY_TEMPLATE = "SELECT ?orcid ?confirmed \n"
         + "WHERE { \n" //
         + "    <%s> <%s> ?orcid . \n" //

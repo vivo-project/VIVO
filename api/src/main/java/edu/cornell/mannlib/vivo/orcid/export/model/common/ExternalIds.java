@@ -10,7 +10,8 @@ public class ExternalIds {
     private List<ExternalId> externalId;
 
 
-    public ExternalIds() {}
+    public ExternalIds() {
+    }
 
     public ExternalIds(List<ExternalId> externalId) {
         this.externalId = externalId;
