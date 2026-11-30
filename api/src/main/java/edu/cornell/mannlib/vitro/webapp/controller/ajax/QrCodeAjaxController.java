@@ -36,9 +36,9 @@ public class QrCodeAjaxController extends VitroAjaxController {
 			else {
 				resp.getWriter().write("[]");
 			}
-		} catch (Exception e) {
-			log.error(e, e);
-			resp.getWriter().write("[]");
+		} catch (RuntimeException e) {
+			log.error("Failed to handle QR code AJAX request", e);
+			throw e;
 		}
 	}
 
