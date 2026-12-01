@@ -5,7 +5,7 @@
 <#assign dataVisualizationURLRoot ="/visualizationData">
 <#assign shortVisualizationURLRoot ="/vis">
 
-<#assign organizationURI ="${organizationURI?url}">
+<#assign organizationURI ="${organizationURI?url?js_string}">
 <#assign organizationVivoProfileURL = "${urls.base}/individual?uri=${organizationURI}">
 
 <#assign subOrganizationVivoProfileURL = "${urls.base}/individual?">
