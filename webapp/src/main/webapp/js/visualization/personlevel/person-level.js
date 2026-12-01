@@ -225,7 +225,8 @@ function createTable(tableID, tableContainer, tableData) {
 
 	table.append($('<caption>').html(collaboratorTableMetadata.tableCaption
 										+ "<a href=\"" + collaboratorTableMetadata.tableCSVFileLink
-										+ "\">(.CSV " + i18nStringsPersonLvl.fileCapitalized + ")</a>"));
+										+ "\"><span class=\"sr-only\">" + collaboratorTableMetadata.tableCaption + " </span>(.CSV "
+										+ i18nStringsPersonLvl.fileCapitalized + ")</a>"));
 
 	var header = $('<thead>');
 
