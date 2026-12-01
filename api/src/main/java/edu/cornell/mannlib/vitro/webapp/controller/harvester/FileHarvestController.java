@@ -66,6 +66,8 @@ public class FileHarvestController extends FreemarkerHttpServlet {
     private static final String MODE_CHECK_STATUS = "checkStatus";
     private static final String MODE_DOWNLOAD_TEMPLATE = "template";
 
+    private static final long MAX_MULTIPART_FILE_SIZE_BYTES = 1024L * 1024L;
+
 
     /**
      * Stores information about the Harvester thread for a particular user session.
@@ -132,7 +134,7 @@ public class FileHarvestController extends FreemarkerHttpServlet {
 
     @Override
 	public long maximumMultipartFileSize() {
-    	return 1024 * 1024;
+    	return MAX_MULTIPART_FILE_SIZE_BYTES;
 	}
 
 
