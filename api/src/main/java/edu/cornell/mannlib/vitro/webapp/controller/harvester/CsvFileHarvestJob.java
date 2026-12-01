@@ -211,48 +211,50 @@ class CsvFileHarvestJob implements FileHarvestJob {
 
 
     @Override
-    @SuppressWarnings("rawtypes")
     public String validateUpload(File file) {
-        try {
-            String message = "No data in file";
-            CSVParser cReader = new CSVParser(new FileReader(file), CSVFormat.DEFAULT);
-            try {
-                int rowNum = 0;
-                int numberFields = 0;
-                StringBuilder errorMsg = new StringBuilder("File header does not match template");
-                for (CSVRecord cRecord : cReader) {
-                    rowNum++;
-                    if (false) {
-                        numberFields = cRecord.size();
-                        errorMsg.append("file header items: ");
-                        for(int i = 0; i < cRecord.size(); i++) {
-                            errorMsg.append(cRecord.get(i)).append(", ");
-                        }
-                    } else {
-                        if (cRecord.size() > 0)  {
-                            if(cRecord.size() != numberFields) {
-                                if (errorMsg != null) {
-                                    errorMsg.append("template items: ");
-                                    for(int i = 0; i < cRecord.size(); i++) {
-                                        errorMsg.append(cRecord.get(i)).append(", ");
-                                    }
-                                    return errorMsg.toString();
-                                }
-                                return "Mismatch in number of entries in row " + rowNum + ": expected " + numberFields + ", found " + cRecord.size();
-                            }
-                        }
-                        message  = null;
-                        errorMsg = null;
-                    }
-                }
-
-                return message;
-            } finally {
-                cReader.close();
-            }
+        try (CSVParser csvParser = new CSVParser(new FileReader(file), CSVFormat.DEFAULT)) {
+            return validateRecords(csvParser);
         } catch (IOException e) {
             log.error(e, e);
             return e.getMessage();
+        }
+    }
+
+    private String validateRecords(CSVParser csvParser) {
+        String message = "No data in file";
+        int rowNum = 0;
+        int numberFields = 0;
+        StringBuilder errorMsg = new StringBuilder("File header does not match template");
+
+        for (CSVRecord cRecord : csvParser) {
+            rowNum++;
+            String recordError = validateRecord(cRecord, rowNum, numberFields, errorMsg);
+            if (recordError != null) {
+                return recordError;
+            }
+
+            message = null;
+            errorMsg = null;
+        }
+
+        return message;
+    }
+
+    private String validateRecord(CSVRecord cRecord, int rowNum, int numberFields, StringBuilder errorMsg) {
+        if (cRecord.size() == 0 || cRecord.size() == numberFields) {
+            return null;
+        }
+        if (errorMsg != null) {
+            appendRecordFields(errorMsg, "template items: ", cRecord);
+            return errorMsg.toString();
+        }
+        return "Mismatch in number of entries in row " + rowNum + ": expected " + numberFields + ", found " + cRecord.size();
+    }
+
+    private void appendRecordFields(StringBuilder message, String label, CSVRecord cRecord) {
+        message.append(label);
+        for (int i = 0; i < cRecord.size(); i++) {
+            message.append(cRecord.get(i)).append(", ");
         }
     }
 
