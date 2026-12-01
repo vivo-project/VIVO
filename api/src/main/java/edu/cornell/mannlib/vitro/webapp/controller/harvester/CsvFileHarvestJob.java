@@ -9,13 +9,19 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 
+import javax.servlet.ServletContext;
+import javax.servlet.http.HttpServletRequest;
+
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
+import edu.cornell.mannlib.vitro.webapp.application.ApplicationUtils;
+import edu.cornell.mannlib.vitro.webapp.config.ConfigurationProperties;
 import edu.cornell.mannlib.vitro.webapp.controller.VitroRequest;
+import edu.cornell.mannlib.vitro.webapp.filestorage.impl.FileStorageImplWrapper;
 
 
 /**
@@ -92,6 +98,13 @@ class CsvFileHarvestJob implements FileHarvestJob {
      */
     private static final Log log = LogFactory.getLog(CsvFileHarvestJob.class);
 
+    private static final String PATH_TO_UPLOADS = "harvester/";
+    private static final String PATH_TO_FILE_HARVEST_ROOT = "vivo/";
+
+    static final String PATH_TO_TEMPLATE_FILES = PATH_TO_FILE_HARVEST_ROOT + "templates/";
+    static final String PATH_TO_HARVESTER_SCRIPTS = PATH_TO_FILE_HARVEST_ROOT + "scripts/";
+    static final String PATH_TO_HARVESTED_DATA = PATH_TO_FILE_HARVEST_ROOT + "harvested-data/";
+
     /**
      * The HTTP request.
      */
@@ -146,6 +159,35 @@ class CsvFileHarvestJob implements FileHarvestJob {
     private final String sessionId;
 
 
+    static String getHarvesterPath(HttpServletRequest req) {
+        String pathToHarvester = ConfigurationProperties.getBean(req).getProperty("harvester.location");
+        if (pathToHarvester == null) {
+            log.error("The runtime.properties file does not contain a value for 'harvester.location'");
+            return "";
+        }
+        return pathToHarvester;
+    }
+
+    static String getFileHarvestRootPath(HttpServletRequest req) {
+        return getHarvesterPath(req) + PATH_TO_FILE_HARVEST_ROOT;
+    }
+
+    static String getUploadPath(VitroRequest vreq) {
+        try {
+            String path = getUploadPathBase(vreq.getSession().getServletContext()) + vreq.getSession().getId() + "/";
+            return path;
+        } catch (Exception e) {
+            log.error(e, e);
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static String getUploadPathBase(ServletContext context) throws Exception {
+        String vitroHomeDirectoryName = ApplicationUtils.instance().getHomeDirectory().getPath().toString();
+        return vitroHomeDirectoryName + "/" + FileStorageImplWrapper.FILE_STORAGE_SUBDIRECTORY + "/" + PATH_TO_UPLOADS;
+    }
+
+
     public static CsvFileHarvestJob createJob(JobType jobType, VitroRequest vreq, String namespace) {
         return jobType.constructCsvFileHarvestJob(vreq, namespace);
     }
@@ -158,7 +200,7 @@ class CsvFileHarvestJob implements FileHarvestJob {
         this.vreq = vreq;
         this.templateFile = new File(getTemplateFileDirectory() + templateFileName);
         this.scriptFile = new File(getScriptFileDirectory() + scriptFileName);
-//        this.xsltFile = new File(FileHarvestController.getHarvesterPath() + "config/datamaps/" + xsltFileName);
+//        this.xsltFile = new File(getHarvesterPath(vreq) + "config/datamaps/" + xsltFileName);
         this.namespace = namespace;
         this.friendlyName = friendlyName;
         this.linkHeader = linkHeader;
@@ -173,8 +215,8 @@ class CsvFileHarvestJob implements FileHarvestJob {
      * @return the path to the directory containing the template files
      */
     private String getTemplateFileDirectory() {
-        String harvesterPath = FileHarvestController.getHarvesterPath(vreq);
-        String pathToTemplateFiles = harvesterPath + FileHarvestController.PATH_TO_TEMPLATE_FILES;
+        String harvesterPath = getHarvesterPath(vreq);
+        String pathToTemplateFiles = harvesterPath + PATH_TO_TEMPLATE_FILES;
         return pathToTemplateFiles;
     }
 
@@ -183,8 +225,8 @@ class CsvFileHarvestJob implements FileHarvestJob {
      * @return the path to the directory containing the script files
      */
     private String getScriptFileDirectory() {
-        String harvesterPath = FileHarvestController.getHarvesterPath(vreq);
-        String pathToScriptFiles = harvesterPath + FileHarvestController.PATH_TO_HARVESTER_SCRIPTS;
+        String harvesterPath = getHarvesterPath(vreq);
+        String pathToScriptFiles = harvesterPath + PATH_TO_HARVESTER_SCRIPTS;
         return pathToScriptFiles;
     }
 
@@ -260,7 +302,7 @@ class CsvFileHarvestJob implements FileHarvestJob {
 
 /*
     private void prepareWorkspaceDirectory() {
-        String path = FileHarvestController.getFileHarvestRootPath() + "workspaces/" + this.sessionId;
+        String path = getFileHarvestRootPath(vreq) + "workspaces/" + this.sessionId;
         File directory = new File(path);
         if(!directory.exists())
             directory.mkdirs();
@@ -297,10 +339,10 @@ class CsvFileHarvestJob implements FileHarvestJob {
     private String performScriptTemplateReplacements(String scriptTemplateContents) {
         String replacements = scriptTemplateContents;
 
-        String workingDirectory = FileHarvestController.getHarvesterPath(vreq);
-        String fileDirectory = FileHarvestController.getUploadPath(vreq);
+        String workingDirectory = getHarvesterPath(vreq);
+        String fileDirectory = getUploadPath(vreq);
         String harvestedDataPath = getHarvestedDataPath();
-        String globalHarvestedDataRelativePath = FileHarvestController.PATH_TO_HARVESTED_DATA;
+        String globalHarvestedDataRelativePath = PATH_TO_HARVESTED_DATA;
 
         if(harvestedDataPath.endsWith("/"))
             harvestedDataPath = harvestedDataPath.substring(0, harvestedDataPath.length() - 1);
@@ -361,7 +403,7 @@ class CsvFileHarvestJob implements FileHarvestJob {
     }
 
     private String getHarvestedDataPath() {
-        return FileHarvestController.getHarvesterPath(vreq) + FileHarvestController.PATH_TO_HARVESTED_DATA + "csv/" + this.sessionId + "/";
+        return getHarvesterPath(vreq) + PATH_TO_HARVESTED_DATA + "csv/" + this.sessionId + "/";
     }
 
     @Override
