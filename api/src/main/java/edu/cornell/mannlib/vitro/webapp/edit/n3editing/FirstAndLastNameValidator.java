@@ -35,12 +35,9 @@ public class FirstAndLastNameValidator implements N3ValidatorVTwo {
         Map<String,String> errors = new HashMap<String,String>();
 
         List<String> personUri = urisFromForm.get(uriReceiver);
-        if (allListElementsEmpty(personUri) || personUri.contains(">SUBMITTED VALUE WAS BLANK<")) {
-            personUri = null;
-        }
         // If there's an personUri, then we're done. The firstName and lastName fields are
         // disabled and so don't get submitted.
-        if (personUri != null) {
+        if (hasSelectedPersonUri(personUri)) {
             return null;
         }
 
@@ -49,18 +46,17 @@ public class FirstAndLastNameValidator implements N3ValidatorVTwo {
         Literal firstName = null;
         List<Literal> firstNameList = literalsFromForm.get("firstName");
         if(firstNameList != null && firstNameList.size() > 0) {
-        	firstName = firstNameList.get(0);
+            firstName = firstNameList.get(0);
         }
-        if( firstName != null &&
-        		firstName.getLexicalForm() != null &&
-        		"".equals(firstName.getLexicalForm()) )
+        if (firstName != null && firstName.getLexicalForm() != null
+                && "".equals(firstName.getLexicalForm())) {
             firstName = null;
-
+        }
 
         List<Literal> lastNameList = literalsFromForm.get("lastName");
         Literal lastName = null;
         if(lastNameList != null && lastNameList.size() > 0) {
-        	lastName = lastNameList.get(0);
+            lastName = lastNameList.get(0);
         }
         String lastNameValue = "";
         if (lastName != null) {
@@ -82,6 +78,11 @@ public class FirstAndLastNameValidator implements N3ValidatorVTwo {
         }
 
         return errors.size() != 0 ? errors : null;
+    }
+
+    private boolean hasSelectedPersonUri(List<String> personUri) {
+        return !allListElementsEmpty(personUri)
+                && !personUri.contains(">SUBMITTED VALUE WAS BLANK<");
     }
 
     private boolean allListElementsEmpty(List<String> checkList) {

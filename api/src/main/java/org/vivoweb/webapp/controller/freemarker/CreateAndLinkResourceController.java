@@ -1,9 +1,54 @@
 /* $This file is distributed under the terms of the license in /doc/license.txt$ */
-
 package org.vivoweb.webapp.controller.freemarker;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import javax.servlet.ServletConfig;
+import javax.servlet.ServletContext;
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.StringUtils;
+import static org.apache.jena.datatypes.xsd.XSDDatatype.XSDdateTime;
+import org.apache.jena.query.QuerySolution;
+import org.apache.jena.rdf.model.Literal;
+import org.apache.jena.rdf.model.Model;
+import org.apache.jena.rdf.model.ModelFactory;
+import org.apache.jena.rdf.model.Property;
+import org.apache.jena.rdf.model.RDFNode;
+import org.apache.jena.rdf.model.ResIterator;
+import org.apache.jena.rdf.model.Resource;
+import static org.apache.jena.rdf.model.ResourceFactory.createTypedLiteral;
+import org.apache.jena.rdf.model.Statement;
+import org.apache.jena.rdf.model.StmtIterator;
+import org.apache.jena.vocabulary.RDF;
+import org.apache.jena.vocabulary.RDFS;
+import org.vivoweb.webapp.createandlink.Citation;
+import org.vivoweb.webapp.createandlink.CreateAndLinkResourceProvider;
+import org.vivoweb.webapp.createandlink.CreateAndLinkResourceProviderRegistry;
+import org.vivoweb.webapp.createandlink.CreateAndLinkUtils;
+import org.vivoweb.webapp.createandlink.ExternalIdentifiers;
+import org.vivoweb.webapp.createandlink.ResourceModel;
+import org.vivoweb.webapp.createandlink.crossref.CrossrefCreateAndLinkResourceProvider;
 
 import edu.cornell.mannlib.vedit.beans.LoginStatusBean;
 import edu.cornell.mannlib.vitro.webapp.auth.attributes.AccessOperation;
+import static edu.cornell.mannlib.vitro.webapp.auth.objects.AccessObject.SOME_LITERAL;
+import static edu.cornell.mannlib.vitro.webapp.auth.objects.AccessObject.SOME_PREDICATE;
+import static edu.cornell.mannlib.vitro.webapp.auth.objects.AccessObject.SOME_URI;
 import edu.cornell.mannlib.vitro.webapp.auth.objects.DataPropertyStatementAccessObject;
 import edu.cornell.mannlib.vitro.webapp.auth.objects.ObjectPropertyStatementAccessObject;
 import edu.cornell.mannlib.vitro.webapp.auth.permissions.SimplePermission;
@@ -21,80 +66,32 @@ import edu.cornell.mannlib.vitro.webapp.controller.freemarker.responsevalues.Tem
 import edu.cornell.mannlib.vitro.webapp.dao.IndividualDao;
 import edu.cornell.mannlib.vitro.webapp.dao.InsertException;
 import edu.cornell.mannlib.vitro.webapp.dao.NewURIMakerVitro;
+import static edu.cornell.mannlib.vitro.webapp.dao.VitroVocabulary.Precision.DAY;
+import static edu.cornell.mannlib.vitro.webapp.dao.VitroVocabulary.Precision.MONTH;
+import static edu.cornell.mannlib.vitro.webapp.dao.VitroVocabulary.Precision.YEAR;
 import edu.cornell.mannlib.vitro.webapp.edit.n3editing.VTwo.N3EditUtils;
 import edu.cornell.mannlib.vitro.webapp.modelaccess.ModelNames;
 import edu.cornell.mannlib.vitro.webapp.rdfservice.ChangeSet;
 import edu.cornell.mannlib.vitro.webapp.rdfservice.RDFService;
 import edu.cornell.mannlib.vitro.webapp.rdfservice.RDFServiceException;
 import edu.cornell.mannlib.vitro.webapp.rdfservice.ResultSetConsumer;
-import org.apache.commons.lang3.ArrayUtils;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.jena.query.QuerySolution;
-import org.apache.jena.rdf.model.Literal;
-import org.apache.jena.rdf.model.Model;
-import org.apache.jena.rdf.model.ModelFactory;
-import org.apache.jena.rdf.model.Property;
-import org.apache.jena.rdf.model.RDFNode;
-import org.apache.jena.rdf.model.ResIterator;
-import org.apache.jena.rdf.model.Resource;
-import org.apache.jena.rdf.model.Statement;
-import org.apache.jena.rdf.model.StmtIterator;
-import org.apache.jena.vocabulary.RDF;
-import org.apache.jena.vocabulary.RDFS;
-import org.vivoweb.webapp.createandlink.Citation;
-import org.vivoweb.webapp.createandlink.CreateAndLinkResourceProvider;
-import org.vivoweb.webapp.createandlink.CreateAndLinkUtils;
-import org.vivoweb.webapp.createandlink.ExternalIdentifiers;
-import org.vivoweb.webapp.createandlink.ResourceModel;
-import org.vivoweb.webapp.createandlink.crossref.CrossrefCreateAndLinkResourceProvider;
-import org.vivoweb.webapp.createandlink.pubmed.PubMedCreateAndLinkResourceProvider;
-
-import javax.servlet.ServletConfig;
-import javax.servlet.ServletContext;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-
-import static edu.cornell.mannlib.vitro.webapp.auth.objects.AccessObject.SOME_LITERAL;
-import static edu.cornell.mannlib.vitro.webapp.auth.objects.AccessObject.SOME_PREDICATE;
-import static edu.cornell.mannlib.vitro.webapp.auth.objects.AccessObject.SOME_URI;
-import static edu.cornell.mannlib.vitro.webapp.dao.VitroVocabulary.Precision.DAY;
-import static edu.cornell.mannlib.vitro.webapp.dao.VitroVocabulary.Precision.MONTH;
-import static edu.cornell.mannlib.vitro.webapp.dao.VitroVocabulary.Precision.YEAR;
-import static org.apache.jena.datatypes.xsd.XSDDatatype.XSDdateTime;
-import static org.apache.jena.rdf.model.ResourceFactory.createTypedLiteral;
-
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
- * Main controller class for claiming (creating and/or linking) resources to a profile
+ * Main controller class for claiming (creating and/or linking) resources to a
+ * profile
  */
-@WebServlet(name = "CreateAndLinkResource", urlPatterns = {"/createAndLink/*"} )
+@WebServlet(name = "CreateAndLinkResource", urlPatterns = {"/createAndLink/*"})
 public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
+
     // Must be able to edit your own account to claim publications
     public static final AuthorizationRequest REQUIRED_ACTIONS = SimplePermission.EDIT_OWN_ACCOUNT.ACTION;
 
     // Mappings for publication type to ontology types / classes
     private static final Map<String, String> typeToClassMap = new HashMap<>();
 
-    // Providers for resolving ids in different resource providers (e.g. CrossRef, PubMed)
-    private static final Map<String, CreateAndLinkResourceProvider> providers = new HashMap<>();
-
-    private static boolean providersRegistered = false;
-
     /**
-     * URIs of types and predicates in the VIVO ontology that we need for creating resources
+     * URIs of types and predicates in the VIVO ontology that we need for
+     * creating resources
      */
     public static final String BIBO_ABSTRACT = "http://purl.org/ontology/bibo/abstract";
     public static final String BIBO_ARTICLE = "http://purl.org/ontology/bibo/Article";
@@ -118,7 +115,7 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
     public static final String OBO_HAS_CONTACT_INFO = "http://purl.obolibrary.org/obo/ARG_2000028";
 
     public static final String OBO_INHERES_IN = "http://purl.obolibrary.org/obo/RO_0000052";
-    public static final String OBO_BEARER_OF  = "http://purl.obolibrary.org/obo/RO_0000053";
+    public static final String OBO_BEARER_OF = "http://purl.obolibrary.org/obo/RO_0000053";
 
     public static final String RDFS_LABEL = "http://www.w3.org/2000/01/rdf-schema#label";
 
@@ -147,8 +144,7 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
     public static final String VCARD_URL_CLASS = "http://www.w3.org/2006/vcard/ns#URL";
     public static final String VCARD_URL_PROPERTY = "http://www.w3.org/2006/vcard/ns#url";
 
-    private static final String PROVIDER_DOI = "doi";
-    private static final String PROVIDER_PMID = "pmid";
+    private static final String AUTHOR_RELATIONSHIP_PREFIX = "author";
 
     @Override
     public void init(ServletConfig config) throws ServletException {
@@ -159,7 +155,6 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
 
         // One-off initialization of class state
         // Add recognized publication types to the type map, along with the corresponding ontology URI
-
         typeToClassMap.put("article", "http://purl.org/ontology/bibo/Article");
         typeToClassMap.put("article-journal", "http://purl.org/ontology/bibo/AcademicArticle");
         typeToClassMap.put("book", "http://purl.org/ontology/bibo/Book");
@@ -182,34 +177,15 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
         typeToClassMap.put("thesis", "http://purl.org/ontology/bibo/Thesis");
         typeToClassMap.put("webpage", "http://purl.org/ontology/bibo/Webpage");
 
-        // Populate the registry of resource providers
-        registerProviders(props);
+        CreateAndLinkResourceProviderRegistry.registerProviders(props);
     }
 
     public static Set<String> getEnabledProviders(ConfigurationProperties props) {
-        if (!providersRegistered) {
-            registerProviders(props);
-        }
-
-        return providers.keySet();
+        return CreateAndLinkResourceProviderRegistry.getEnabledProviders(props);
     }
 
-    public static synchronized  void registerProviders(ConfigurationProperties props) {
-        if (!providersRegistered) {
-            String provStr = props.getProperty("createAndLink.providers", "doi, pmid");
-            if (!StringUtils.isEmpty(provStr)) {
-                String[] provArr = provStr.split("[,]");
-                for (String provId : provArr) {
-                    if (PROVIDER_DOI.equalsIgnoreCase(provId.trim())) {
-                        providers.put(PROVIDER_DOI,  new CrossrefCreateAndLinkResourceProvider());
-                    } else if (PROVIDER_PMID.equalsIgnoreCase(provId.trim())) {
-                        providers.put(PROVIDER_PMID, new PubMedCreateAndLinkResourceProvider());
-                    }
-                }
-            }
-
-            providersRegistered = true;
-        }
+    public static synchronized void registerProviders(ConfigurationProperties props) {
+        CreateAndLinkResourceProviderRegistry.registerProviders(props);
     }
 
     /**
@@ -248,9 +224,7 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
 
             // Normalize the resource type key, and get the appropriate provider
             externalProvider = externalProvider.trim().toLowerCase();
-            if (providers.containsKey(externalProvider)) {
-                provider = providers.get(externalProvider);
-            }
+            provider = CreateAndLinkResourceProviderRegistry.getProvider(externalProvider);
         }
 
         // If no provider was found (invalid path), return an error to the user
@@ -284,7 +258,7 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
                     person = individualDao.getIndividualByURI(profileUri);
                     isProfileUriForLoggedIn = true;
                 }
-            } else if (!StringUtils.isEmpty(profileUri)){
+            } else if (!StringUtils.isEmpty(profileUri)) {
                 for (Individual ind : assocInds) {
                     if (ind.getURI().equalsIgnoreCase(profileUri)) {
                         isProfileUriForLoggedIn = true;
@@ -315,13 +289,13 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
             }
         }
 
-            // Create a map of common values to pass to the templates
+        // Create a map of common values to pass to the templates
         Map<String, Object> templateValues = new HashMap<>();
         templateValues.put("link", profileUri);
         templateValues.put("label", provider.getLabel());
         templateValues.put("provider", externalProvider);
         templateValues.put("profileUri", profileUri);
-        templateValues.put("personLabel",    person.getRdfsLabel());
+        templateValues.put("personLabel", person.getRdfsLabel());
         templateValues.put("personThumbUrl", person.getThumbUrl());
 
         // Get the requested action (e.g. find, confirm)
@@ -373,8 +347,10 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
                                 String resourceProvider = vreq.getParameter("externalProvider" + externalId);
 
                                 // Get an intermediate ResourceModel from the provider
-                                if (providers.containsKey(resourceProvider)) {
-                                    resourceModel = providers.get(resourceProvider).makeResourceModel(externalId, vreq.getParameter("externalResource" + externalId));
+                                CreateAndLinkResourceProvider resourceModelProvider =
+                                        CreateAndLinkResourceProviderRegistry.getProvider(resourceProvider);
+                                if (resourceModelProvider != null) {
+                                    resourceModel = resourceModelProvider.makeResourceModel(externalId, vreq.getParameter("externalResource" + externalId));
                                 } else {
                                     resourceModel = provider.makeResourceModel(externalId, vreq.getParameter("externalResource" + externalId));
                                 }
@@ -454,7 +430,8 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
                     if (StringUtils.isEmpty(citation.vivoUri)) {
                         // If we have a DOI for the resource, first attempt to find the metadata via DOI
                         if (!StringUtils.isEmpty(allExternalIds.DOI)) {
-                            CreateAndLinkResourceProvider doiProvider = providers.get("doi");
+                            CreateAndLinkResourceProvider doiProvider =
+                                    CreateAndLinkResourceProviderRegistry.getProvider("doi");
                             if (doiProvider != null) {
                                 // Attempt to find the DOI in via the doi resource provider (fills the citation object)
                                 citation.externalResource = doiProvider.findInExternal(allExternalIds.DOI, citation);
@@ -527,14 +504,14 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
 
         name.name = null;
 
-        String vcardQuery = "SELECT ?givenName ?familyName\n" +
-                "WHERE\n" +
-                "{\n" +
-                "  <" + profileUri + "> <" + OBO_HAS_CONTACT_INFO + "> ?vCard .\n" +
-                "  ?vCard <" + VCARD_HAS_NAME + "> ?vCardName .\n" +
-                "  ?vCardName <" + VCARD_FAMILYNAME + "> ?familyName .\n" +
-                "  OPTIONAL { ?vCardName <" + VCARD_GIVENNAME + "> ?givenName . }\n" +
-                "}\n";
+        String vcardQuery = "SELECT ?givenName ?familyName\n"
+                + "WHERE\n"
+                + "{\n"
+                + "  <" + profileUri + "> <" + OBO_HAS_CONTACT_INFO + "> ?vCard .\n"
+                + "  ?vCard <" + VCARD_HAS_NAME + "> ?vCardName .\n"
+                + "  ?vCardName <" + VCARD_FAMILYNAME + "> ?familyName .\n"
+                + "  OPTIONAL { ?vCardName <" + VCARD_GIVENNAME + "> ?givenName . }\n"
+                + "}\n";
 
         try {
             // Process the query
@@ -543,7 +520,7 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
                 protected void processQuerySolution(QuerySolution qs) {
                     // Get the name(s) from the result set
                     Literal familyName = qs.contains("familyName") ? qs.getLiteral("familyName") : null;
-                    Literal givenName  = qs.contains("givenName") ? qs.getLiteral("givenName") : null;
+                    Literal givenName = qs.contains("givenName") ? qs.getLiteral("givenName") : null;
 
                     if (StringUtils.isEmpty(name.name)) {
                         // If we have a first / last name, create a formatted author string
@@ -561,12 +538,12 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
             e.printStackTrace();
         }
 
-        String foafQuery = "SELECT ?givenName ?familyName\n" +
-                "WHERE\n" +
-                "{\n" +
-                "  <" + profileUri + "> <" + FOAF_LASTNAME + "> ?familyName .\n" +
-                "  OPTIONAL { <" + profileUri + "> <" + FOAF_FIRSTNAME + "> ?givenName . }\n" +
-                "}";
+        String foafQuery = "SELECT ?givenName ?familyName\n"
+                + "WHERE\n"
+                + "{\n"
+                + "  <" + profileUri + "> <" + FOAF_LASTNAME + "> ?familyName .\n"
+                + "  OPTIONAL { <" + profileUri + "> <" + FOAF_FIRSTNAME + "> ?givenName . }\n"
+                + "}";
 
         if (StringUtils.isEmpty(name.name)) {
             try {
@@ -576,7 +553,7 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
                     protected void processQuerySolution(QuerySolution qs) {
                         // Get the name(s) from the result set
                         Literal familyName = qs.contains("familyName") ? qs.getLiteral("familyName") : null;
-                        Literal givenName  = qs.contains("givenName") ? qs.getLiteral("givenName") : null;
+                        Literal givenName = qs.contains("givenName") ? qs.getLiteral("givenName") : null;
 
                         if (StringUtils.isEmpty(name.name)) {
                             // If we have a first / last name, create a formatted author string
@@ -595,11 +572,11 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
             }
         }
 
-        String labelQuery = "SELECT ?label\n" +
-                "WHERE\n" +
-                "{\n" +
-                "  <" + profileUri + "> <" + RDFS_LABEL + "> ?label .\n" +
-                "}\n";
+        String labelQuery = "SELECT ?label\n"
+                + "WHERE\n"
+                + "{\n"
+                + "  <" + profileUri + "> <" + RDFS_LABEL + "> ?label .\n"
+                + "}\n";
 
         if (StringUtils.isEmpty(name.name)) {
             try {
@@ -608,7 +585,7 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
                     @Override
                     protected void processQuerySolution(QuerySolution qs) {
                         // Get the name(s) from the result set
-                        Literal label      = qs.contains("label") ? qs.getLiteral("label") : null;
+                        Literal label = qs.contains("label") ? qs.getLiteral("label") : null;
 
                         String authorStr = null;
                         if (label != null) {
@@ -680,7 +657,8 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
     }
 
     /**
-     * Find an existing resource in VIVO, and return a Model with the appropriate statements
+     * Find an existing resource in VIVO, and return a Model with the
+     * appropriate statements
      *
      * @param vreq
      * @param uri
@@ -690,65 +668,65 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
         Model model = ModelFactory.createDefaultModel();
 
         try {
-            String query =
-                    "PREFIX vcard:    <http://www.w3.org/2006/vcard/ns#>\n" +
-                    "PREFIX vivo:     <http://vivoweb.org/ontology/core#>\n" +
-                    "PREFIX obo:     <http://purl.obolibrary.org/obo/>\n" +
-                    "\n" +
-                    "CONSTRUCT\n" +
-                    "{\n" +
-                    "  <" + uri + "> ?pWork ?oWork .\n" +
-                    "  ?sJournal ?pJournal ?oJournal .\n" +
-                    "  ?sDateTime ?pDateTime ?oDateTime .\n" +
-                    "  ?sRel ?pRel ?oRel .\n" +
-                    "  ?sVCard a vcard:Individual .\n" +
-                    "  ?sVCard vcard:hasName ?sVCardName .\n" +
-                    "  ?sVCardName ?pVCardName ?oVCardName .\n" +
-                    "  ?sPerson ?pPerson ?oPerson .\n" +
-                    "}\n" +
-                    "WHERE\n" +
-                    "{\n" +
-                    "  {\n" +
-                    "    <" + uri + "> ?pWork ?oWork .\n" +
-                    "  }\n" +
-                    "  UNION\n" +
-                    "  {\n" +
-                    "    <" + uri + "> vivo:hasPublicationVenue ?sJournal .\n" +
-                    "    ?sJournal ?pJournal ?oJournal .\n" +
-                    "  }\n" +
-                    "  UNION\n" +
-                    "  {\n" +
-                    "    <" + uri + "> vivo:dateTimeValue ?sDateTime .\n" +
-                    "    ?sDateTime ?pDateTime ?oDateTime .\n" +
-                    "  }\n" +
-                    "  UNION\n" +
-                    "  {\n" +
-                    "    <" + uri + "> vivo:relatedBy ?sRel .\n" +
-                    "    ?sRel ?pRel ?oRel .\n" +
-                    "  }\n" +
-                    "  UNION\n" +
-                    "  {\n" +
-                    "    <" + uri + "> vivo:relatedBy ?relationship .\n" +
-                    "    ?relationship ?pRel ?sPerson .\n" +
-                    "    ?sPerson ?pPerson ?oPerson .\n" +
-                    "    FILTER (?sPerson != <" + uri + ">)\n" +
-                    "  }\n" +
-                    "  UNION\n" +
-                    "  {\n" +
-                    "    <" + uri + "> vivo:relatedBy ?relationship .\n" +
-                    "    ?relationship ?pRel ?sPerson .\n" +
-                    "    ?sPerson obo:ARG_2000028 ?sVCard .\n" +
-                    "    ?sVCard vcard:hasName ?sVCardName .\n" +
-                    "    ?sVCardName ?pVCardName ?oVCardName .\n" +
-                    "  }\n" +
-                    "  UNION\n" +
-                    "  {\n" +
-                    "    <" + uri + "> vivo:relatedBy ?relationship .\n" +
-                    "    ?relationship ?pRel ?sVCard .\n" +
-                    "    ?sVCard vcard:hasName ?sVCardName .\n" +
-                    "    ?sVCardName ?pVCardName ?oVCardName .\n" +
-                    "  }\n" +
-                    "}\n";
+            String query
+                    = "PREFIX vcard:    <http://www.w3.org/2006/vcard/ns#>\n"
+                    + "PREFIX vivo:     <http://vivoweb.org/ontology/core#>\n"
+                    + "PREFIX obo:     <http://purl.obolibrary.org/obo/>\n"
+                    + "\n"
+                    + "CONSTRUCT\n"
+                    + "{\n"
+                    + "  <" + uri + "> ?pWork ?oWork .\n"
+                    + "  ?sJournal ?pJournal ?oJournal .\n"
+                    + "  ?sDateTime ?pDateTime ?oDateTime .\n"
+                    + "  ?sRel ?pRel ?oRel .\n"
+                    + "  ?sVCard a vcard:Individual .\n"
+                    + "  ?sVCard vcard:hasName ?sVCardName .\n"
+                    + "  ?sVCardName ?pVCardName ?oVCardName .\n"
+                    + "  ?sPerson ?pPerson ?oPerson .\n"
+                    + "}\n"
+                    + "WHERE\n"
+                    + "{\n"
+                    + "  {\n"
+                    + "    <" + uri + "> ?pWork ?oWork .\n"
+                    + "  }\n"
+                    + "  UNION\n"
+                    + "  {\n"
+                    + "    <" + uri + "> vivo:hasPublicationVenue ?sJournal .\n"
+                    + "    ?sJournal ?pJournal ?oJournal .\n"
+                    + "  }\n"
+                    + "  UNION\n"
+                    + "  {\n"
+                    + "    <" + uri + "> vivo:dateTimeValue ?sDateTime .\n"
+                    + "    ?sDateTime ?pDateTime ?oDateTime .\n"
+                    + "  }\n"
+                    + "  UNION\n"
+                    + "  {\n"
+                    + "    <" + uri + "> vivo:relatedBy ?sRel .\n"
+                    + "    ?sRel ?pRel ?oRel .\n"
+                    + "  }\n"
+                    + "  UNION\n"
+                    + "  {\n"
+                    + "    <" + uri + "> vivo:relatedBy ?relationship .\n"
+                    + "    ?relationship ?pRel ?sPerson .\n"
+                    + "    ?sPerson ?pPerson ?oPerson .\n"
+                    + "    FILTER (?sPerson != <" + uri + ">)\n"
+                    + "  }\n"
+                    + "  UNION\n"
+                    + "  {\n"
+                    + "    <" + uri + "> vivo:relatedBy ?relationship .\n"
+                    + "    ?relationship ?pRel ?sPerson .\n"
+                    + "    ?sPerson obo:ARG_2000028 ?sVCard .\n"
+                    + "    ?sVCard vcard:hasName ?sVCardName .\n"
+                    + "    ?sVCardName ?pVCardName ?oVCardName .\n"
+                    + "  }\n"
+                    + "  UNION\n"
+                    + "  {\n"
+                    + "    <" + uri + "> vivo:relatedBy ?relationship .\n"
+                    + "    ?relationship ?pRel ?sVCard .\n"
+                    + "    ?sVCard vcard:hasName ?sVCardName .\n"
+                    + "    ?sVCardName ?pVCardName ?oVCardName .\n"
+                    + "  }\n"
+                    + "}\n";
 
             vreq.getRDFService().sparqlConstructQuery(query, model);
         } catch (RDFServiceException e) {
@@ -758,7 +736,8 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
     }
 
     /**
-     * Adjust the in-memory model to create the appropriate relationships for the claimed user role (authorship, editorship, etc)
+     * Adjust the in-memory model to create the appropriate relationships for
+     * the claimed user role (authorship, editorship, etc)
      *
      * @param vreq
      * @param model
@@ -783,9 +762,9 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
                 model.getResource(userUri).addProperty(model.createProperty(VIVO_RELATEDBY), authorship);
 
                 // If the relationship contains an author position
-                if (relationship.length() > 6) {
+                if (relationship.length() > AUTHOR_RELATIONSHIP_PREFIX.length()) {
                     // Parse out the author position to a numeric rank
-                    String posStr = relationship.substring(6);
+                    String posStr = relationship.substring(AUTHOR_RELATIONSHIP_PREFIX.length());
                     int rank = Integer.parseInt(posStr, 10);
                     // Remove an existing authorship at that rank
                     removeAuthorship(vreq, model, vivoUri, rank);
@@ -812,15 +791,16 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
     }
 
     /**
-     * Removes an existing authorship at a given position, when that position is claimed by the author
+     * Removes an existing authorship at a given position, when that position is
+     * claimed by the author
      *
      * @param model
      * @param rank
      */
     protected void removeAuthorship(VitroRequest vreq, Model model, String vivoUri, int rank) {
         // Prepare property / resources outsite of the loop
-        Property RANK_PREDICATE      = model.getProperty(VIVO_RANK);
-        Property RELATES_PREDICATE   = model.getProperty(VIVO_RELATES);
+        Property RANK_PREDICATE = model.getProperty(VIVO_RANK);
+        Property RELATES_PREDICATE = model.getProperty(VIVO_RELATES);
         Resource AUTHORSHIP_RESOURCE = model.getResource(VIVO_AUTHORSHIP);
 
         // Lookp through all the subjects in the model
@@ -873,13 +853,13 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
 
     private boolean isVCardOnlyLinkedToAuthorship(final RDFService rdfService, final String authorshipUri, final String vcardUri) {
         final List<String> subjects = new ArrayList<>();
-        String query = "SELECT ?s ?p\n" +
-                "WHERE\n" +
-                "{\n" +
-                "  {\n" +
-                "  \t?s ?p <" + vcardUri + "> .\n" +
-                "  }\n" +
-                "}\n";
+        String query = "SELECT ?s ?p\n"
+                + "WHERE\n"
+                + "{\n"
+                + "  {\n"
+                + "  \t?s ?p <" + vcardUri + "> .\n"
+                + "  }\n"
+                + "}\n";
 
         try {
             rdfService.sparqlSelectQuery(query, new ResultSetConsumer() {
@@ -898,7 +878,8 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
     }
 
     /**
-     * Attempt to remove a VCARD from VIVO, ensuring that it is not being used first
+     * Attempt to remove a VCARD from VIVO, ensuring that it is not being used
+     * first
      *
      * @param model
      * @param vcardUri
@@ -920,7 +901,8 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
     }
 
     /**
-     * Create a new resource in VIVO, based on the values of the intermediate model
+     * Create a new resource in VIVO, based on the values of the intermediate
+     * model
      *
      * @param vreq
      * @param model
@@ -936,7 +918,7 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
         // Add the correct type to the resource
         if (!StringUtils.isEmpty(typeUri)) {
             // If the form passed a type uri, ensure that it is a known type URI
-            for (PublicationType publicationType: getPublicationTypes(vreq)) {
+            for (PublicationType publicationType : getPublicationTypes(vreq)) {
                 // We have a known type, so record it on the work
                 if (typeUri.equals(publicationType.getUri())) {
                     work.addProperty(RDF.type, model.getResource(typeUri));
@@ -1089,7 +1071,7 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
         if (!StringUtils.isEmpty(resourceModel.pageStart) && !StringUtils.isEmpty(resourceModel.pageEnd)) {
             try {
                 int pageStart = Integer.parseInt(resourceModel.pageStart, 10);
-                int pageEnd   = Integer.parseInt(resourceModel.pageEnd, 10);
+                int pageEnd = Integer.parseInt(resourceModel.pageEnd, 10);
 
                 if (pageStart > 0) {
                     if (pageEnd > pageStart) {
@@ -1167,15 +1149,12 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
         // status
         // presented at
         // keyword
-
         // http://purl.org/ontology/bibo/status
         // http://vivoweb.org/ontology/core#hasSubjectArea
         // http://purl.org/ontology/bibo/presentedAt
         // http://vivoweb.org/ontology/core#freetextKeyword
         // http://purl.org/ontology/bibo/translator (Direct to user)
-
         // http://vivoweb.org/ontology/core#Editorship
-
         return vivoUri;
     }
 
@@ -1269,13 +1248,13 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
         if (issns != null && issns.length > 0) {
             for (String issn : issns) {
                 final List<String> journals = new ArrayList<>();
-                String query = "SELECT ?journal\n" +
-                        "WHERE\n" +
-                        "{\n" +
-                        "  {\n" +
-                        "  \t?journal <http://purl.org/ontology/bibo/issn> \"" + issn + "\" .\n" +
-                        "  }\n" +
-                        "}\n";
+                String query = "SELECT ?journal\n"
+                        + "WHERE\n"
+                        + "{\n"
+                        + "  {\n"
+                        + "  \t?journal <http://purl.org/ontology/bibo/issn> \"" + issn + "\" .\n"
+                        + "  }\n"
+                        + "}\n";
 
                 try {
                     rdfService.sparqlSelectQuery(query, new ResultSetConsumer() {
@@ -1313,16 +1292,16 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
         if (isbns != null && isbns.length > 0) {
             for (String isbn : isbns) {
                 final List<String> books = new ArrayList<>();
-                String query = "SELECT ?book\n" +
-                        "WHERE\n" +
-                        "{\n" +
-                        "  {\n" +
-                        (getDigitCount(isbn) == 10 ?
-                        "  \t?book <http://purl.org/ontology/bibo/isbn10> \"" + isbn + "\" .\n" :
-                        "  \t?book <http://purl.org/ontology/bibo/isbn13> \"" + isbn + "\" .\n" ) +
-                        "  \t?book a <http://purl.org/ontology/bibo/Book> .\n" +
-                        "  }\n" +
-                        "}\n";
+                String query = "SELECT ?book\n"
+                        + "WHERE\n"
+                        + "{\n"
+                        + "  {\n"
+                        + (getDigitCount(isbn) == 10
+                        ? "  \t?book <http://purl.org/ontology/bibo/isbn10> \"" + isbn + "\" .\n"
+                        : "  \t?book <http://purl.org/ontology/bibo/isbn13> \"" + isbn + "\" .\n")
+                        + "  \t?book a <http://purl.org/ontology/bibo/Book> .\n"
+                        + "  }\n"
+                        + "}\n";
 
                 try {
                     rdfService.sparqlSelectQuery(query, new ResultSetConsumer() {
@@ -1364,14 +1343,14 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
     private String findVIVOUriForPublisher(RDFService rdfService, String publisher) {
         // First look to see if any publishers already have that label
         final List<String> publisherUris = new ArrayList<>();
-        String query = "SELECT ?publisher\n" +
-                "WHERE\n" +
-                "{\n" +
-                "  {\n" +
-                "  \t?publisher a <" + VIVO_PUBLISHER_CLASS + "> .\n" +
-                "  \t?publisher <" + RDFS.label + "> \"" + publisher + "\" .\n" +
-                "  }\n" +
-                "}\n";
+        String query = "SELECT ?publisher\n"
+                + "WHERE\n"
+                + "{\n"
+                + "  {\n"
+                + "  \t?publisher a <" + VIVO_PUBLISHER_CLASS + "> .\n"
+                + "  \t?publisher <" + RDFS.label + "> \"" + publisher + "\" .\n"
+                + "  }\n"
+                + "}\n";
 
         try {
             rdfService.sparqlSelectQuery(query, new ResultSetConsumer() {
@@ -1405,29 +1384,29 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
         // First, find a resource that already defines the DOI
         if (!StringUtils.isEmpty(doi)) {
             final List<String> works = new ArrayList<>();
-            String query = "SELECT ?work\n" +
-                    "WHERE\n" +
-                    "{\n" +
-                    "  {\n" +
-                    "  \t?work <http://purl.org/ontology/bibo/doi> \"" + doi + "\" .\n" +
-                    "  }\n" +
-                    "  UNION\n" +
-                    "  {\n" +
-                    "  \t?work <http://purl.org/ontology/bibo/doi> \"http://doi.org/" + doi + "\" .\n" +
-                    "  }\n" +
-                    "  UNION\n" +
-                    "  {\n" +
-                    "  \t?work <http://purl.org/ontology/bibo/doi> \"https://doi.org/" + doi + "\" .\n" +
-                    "  }\n" +
-                    "  UNION\n" +
-                    "  {\n" +
-                    "  \t?work <http://purl.org/ontology/bibo/doi> \"http://dx.doi.org/" + doi + "\" .\n" +
-                    "  }\n" +
-                    "  UNION\n" +
-                    "  {\n" +
-                    "  \t?work <http://purl.org/ontology/bibo/doi> \"https://dx.doi.org/" + doi + "\" .\n" +
-                    "  }\n" +
-                    "}\n";
+            String query = "SELECT ?work\n"
+                    + "WHERE\n"
+                    + "{\n"
+                    + "  {\n"
+                    + "  \t?work <http://purl.org/ontology/bibo/doi> \"" + doi + "\" .\n"
+                    + "  }\n"
+                    + "  UNION\n"
+                    + "  {\n"
+                    + "  \t?work <http://purl.org/ontology/bibo/doi> \"http://doi.org/" + doi + "\" .\n"
+                    + "  }\n"
+                    + "  UNION\n"
+                    + "  {\n"
+                    + "  \t?work <http://purl.org/ontology/bibo/doi> \"https://doi.org/" + doi + "\" .\n"
+                    + "  }\n"
+                    + "  UNION\n"
+                    + "  {\n"
+                    + "  \t?work <http://purl.org/ontology/bibo/doi> \"http://dx.doi.org/" + doi + "\" .\n"
+                    + "  }\n"
+                    + "  UNION\n"
+                    + "  {\n"
+                    + "  \t?work <http://purl.org/ontology/bibo/doi> \"https://dx.doi.org/" + doi + "\" .\n"
+                    + "  }\n"
+                    + "}\n";
 
             try {
                 rdfService.sparqlSelectQuery(query, new ResultSetConsumer() {
@@ -1474,6 +1453,7 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
 
     /**
      * Find a Uri for a resource that defines a PubMed ID
+     *
      * @param rdfService
      * @param pmid
      * @return
@@ -1482,13 +1462,13 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
         // Look for a resource that defines the PubMed ID
         if (!StringUtils.isEmpty(pmid)) {
             final List<String> works = new ArrayList<>();
-            String query = "SELECT ?work\n" +
-                    "WHERE\n" +
-                    "{\n" +
-                    "  {\n" +
-                    "  \t?work <http://purl.org/ontology/bibo/pmid> \"" + pmid + "\" .\n" +
-                    "  }\n" +
-                    "}\n";
+            String query = "SELECT ?work\n"
+                    + "WHERE\n"
+                    + "{\n"
+                    + "  {\n"
+                    + "  \t?work <http://purl.org/ontology/bibo/pmid> \"" + pmid + "\" .\n"
+                    + "  }\n"
+                    + "}\n";
 
             try {
                 rdfService.sparqlSelectQuery(query, new ResultSetConsumer() {
@@ -1514,7 +1494,9 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
     }
 
     /**
-     * Try to find a resource in VIVO that defines one of the external identifiers
+     * Try to find a resource in VIVO that defines one of the external
+     * identifiers
+     *
      * @param vreq
      * @param ids
      * @param profileUri
@@ -1602,8 +1584,8 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
                                 Integer rank = null;
 
                                 // If it isn't an authorship or editorship, skip it
-                                if (!isResourceOfType(relationship, VIVO_AUTHORSHIP) &&
-                                    !isResourceOfType(relationship, VIVO_EDITORSHIP)) {
+                                if (!isResourceOfType(relationship, VIVO_AUTHORSHIP)
+                                        && !isResourceOfType(relationship, VIVO_EDITORSHIP)) {
                                     break;
                                 }
 
@@ -1816,12 +1798,13 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
     }
 
     /**
-     * Determine the difference between the "existing" and "updated" models, and write the changes to VIVO
+     * Determine the difference between the "existing" and "updated" models, and
+     * write the changes to VIVO
      *
      * @param rdfService
      * @param existingModel
      * @param updatedModel
-     * @param editroUri 
+     * @param editroUri
      */
     protected void writeChanges(RDFService rdfService, Model existingModel, Model updatedModel, String editorUri) {
         Model removeModel = existingModel.difference(updatedModel);
@@ -1849,11 +1832,17 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
             } catch (RDFServiceException e) {
             } finally {
                 if (addStream != null) {
-                    try { addStream.close(); } catch (IOException e) { }
+                    try {
+                        addStream.close();
+                    } catch (IOException e) {
+                    }
                 }
 
                 if (removeStream != null) {
-                    try { removeStream.close(); } catch (IOException e) { }
+                    try {
+                        removeStream.close();
+                    } catch (IOException e) {
+                    }
                 }
             }
         }
@@ -1872,7 +1861,9 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
     }
 
     /**
-     * Get a list of publication types - classes that are a bibo:Document - from the triple store
+     * Get a list of publication types - classes that are a bibo:Document - from
+     * the triple store
+     *
      * @param vreq
      * @return
      */
@@ -1882,21 +1873,21 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
 
         try {
             // Find all classes that are a subclass of Document, and their labels
-            String query = "PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>\n" +
-                    "\n" +
-                    "SELECT ?uri ?label\n" +
-                    "WHERE {\n" +
-                    "\t?uri rdfs:label ?label .\n" +
-                    "\t?uri rdfs:subClassOf  <http://purl.org/ontology/bibo/Document> .\n" +
-                    "}\n";
+            String query = "PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>\n"
+                    + "\n"
+                    + "SELECT ?uri ?label\n"
+                    + "WHERE {\n"
+                    + "\t?uri rdfs:label ?label .\n"
+                    + "\t?uri rdfs:subClassOf  <http://purl.org/ontology/bibo/Document> .\n"
+                    + "}\n";
 
             vreq.getRDFService().sparqlSelectQuery(query, new ResultSetConsumer() {
                 @Override
                 protected void processQuerySolution(QuerySolution qs) {
                     // Add a publication type to the list
                     types.add(new PublicationType(
-                        qs.getLiteral("label").getString(),
-                        qs.getResource("uri").getURI()
+                            qs.getLiteral("label").getString(),
+                            qs.getResource("uri").getURI()
                     ));
                 }
             });
@@ -1915,6 +1906,7 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
     }
 
     public class PublicationType {
+
         private String label;
         private String uri;
 
@@ -1932,5 +1924,3 @@ public class CreateAndLinkResourceController extends FreemarkerHttpServlet {
         }
     }
 }
-
-

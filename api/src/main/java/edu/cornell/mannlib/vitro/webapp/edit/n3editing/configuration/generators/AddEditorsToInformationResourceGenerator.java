@@ -86,7 +86,7 @@ public class AddEditorsToInformationResourceGenerator extends VivoBaseGenerator 
         setUrisAndLiteralsOnForm(editConfiguration, vreq);
 
         // Sparql queries
-        setSparqlQueries(editConfiguration, vreq);
+        initializeEmptySparqlQueries(editConfiguration);
 
         // set fields
         setFields(editConfiguration, vreq, EditConfigurationUtils.getPredicateUri(vreq));
@@ -247,17 +247,6 @@ public class AddEditorsToInformationResourceGenerator extends VivoBaseGenerator 
                 "orgName",
                 "label");
         editConfiguration.setLiteralsOnForm(literalsOnForm);
-    }
-
-    /** Set SPARQL Queries and supporting methods. */
-    private void setSparqlQueries(EditConfigurationVTwo editConfiguration, VitroRequest vreq) {
-        //Sparql queries are all empty for existing values
-        //This form is different from the others that it gets multiple editors on the same page
-        //and that information will be queried and stored in the additional form specific data
-        editConfiguration.setSparqlForExistingUris(new HashMap<String, String>());
-        editConfiguration.setSparqlForExistingLiterals(new HashMap<String, String>());
-        editConfiguration.setSparqlForAdditionalUrisInScope(new HashMap<String, String>());
-        editConfiguration.setSparqlForAdditionalLiteralsInScope(new HashMap<String, String>());
     }
 
     /**
