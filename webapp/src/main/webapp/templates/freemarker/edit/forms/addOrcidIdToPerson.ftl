@@ -40,7 +40,7 @@
 <#--Display error messages if any-->
 <#if submissionErrors?has_content>
     <section id="error-alert" role="alert">
-        <img src="${urls.images}/iconAlert.png" width="24" height="24" alert="${i18n().error_alert_icon}" />
+        <img src="${urls.images}/iconAlert.png" width="24" height="24" alt="${i18n().error_alert_icon}" />
         <p>
             <#--Checking if any required fields are empty-->
             <#if lvf.submissionErrorExists(editSubmission, "orcidId")>
@@ -54,10 +54,10 @@
 
 <section id="personHasOrcidId" role="region">
 
-    <form id="personHasOrcidId" class="customForm noIE67" action="${submitUrl}"  role="add/edit orcidId">
+    <form id="personHasOrcidId" class="customForm noIE67" action="${submitUrl}">
 
         <p>
-            <label for="orcidId">ORCID iD ${requiredHint}</label>
+            <label for="orcidIdDisplay">ORCID iD ${requiredHint}</label>
             <input  size="35"  type="text" id="orcidIdDisplay" name="orcidIdDisplay" value="${orcidIdValue}" />
             <input  type="hidden" id="orcidId" name="orcidId" value="" />
         </p>

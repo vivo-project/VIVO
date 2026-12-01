@@ -2,7 +2,7 @@
 
 <table id='${tableID}'>
     <caption>
-    ${tableCaption} <a href="${fileDownloadLink}">(.CSV ${i18n().file_capitalized})</a>
+    ${tableCaption} <a href="${fileDownloadLink}"><span class="sr-only">${tableCaption} </span>(.CSV ${i18n().file_capitalized})</a>
     </caption>
     <thead>
     <tr>

@@ -27,7 +27,7 @@
 
 <#if submissionErrors?has_content >
     <section id="error-alert" role="alert">
-        <img src="${urls.images}/iconAlert.png" width="24" height="24" alert="${i18n().error_alert_icon}" />
+        <img src="${urls.images}/iconAlert.png" width="24" height="24" alt="${i18n().error_alert_icon}" />
         <p>
         <#list submissionErrors?keys as errorFieldName>
     	    <#if errorFieldName == "firstName">
@@ -47,7 +47,7 @@
 
 <section id="newIndividual" role="region">
 
-    <form id="newIndividual" class="customForm noIE67" action="${submitUrl}"  role="add new individual">
+    <form id="newIndividual" class="customForm noIE67" action="${submitUrl}">
 
     <#if isPersonType = "true">
         <p>
@@ -56,7 +56,7 @@
         </p>
 
         <p>
-            <label for="lastName">${i18n().middle_name} </label>
+            <label for="middleName">${i18n().middle_name} </label>
             <input size="30"  type="text" id="middleName" name="middleName" value="${middleNameValue}" />
         </p>
 
@@ -68,7 +68,7 @@
         <input type="hidden" id="label" name="label" value="${labelValue}" />
     <#else>
         <p>
-            <label for="name">${i18n().name_capitalized} ${requiredHint}</label>
+            <label for="label">${i18n().name_capitalized} ${requiredHint}</label>
             <input size="30"  type="text" id="label" name="label" value="${labelValue}" />
         </p>
     </#if>

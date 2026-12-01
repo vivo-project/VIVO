@@ -38,7 +38,7 @@
 
 <#if submissionErrors??>
 <section id="error-alert" role="alert">
-        <img src="${urls.images}/iconAlert.png" width="24" height="24" alert="${i18n().error_alert_icon}" />
+        <img src="${urls.images}/iconAlert.png" width="24" height="24" alt="${i18n().error_alert_icon}" />
         <p>
         <#list submissionErrors?keys as errorFieldName>
             ${errorFieldName}: ${submissionErrors[errorFieldName]}  <br/>
@@ -54,7 +54,7 @@
 
     <label for="urlType">${i18n().url_type}${requiredHint}</label>
     <#assign urlTypeOpts = editConfiguration.pageData.urlType />
-    <select name="urlType" style="margin-top:-2px" >
+    <select id="urlType" name="urlType" style="margin-top:-2px" >
         <#list urlTypeOpts?keys?reverse as key>
             <option value="${key}" >
                 <#if urlTypeOpts[key] == "F1000 Link">
@@ -66,10 +66,10 @@
         </#list>
     </select>
     <label for="url">URL ${requiredHint}</label>
-    <input  size="70"  type="text" id="url" name="url" value="${url}" role="input" />
+    <input  size="70"  type="text" id="url" name="url" value="${url}" />
 
     <label for="label">${i18n().webpage_name}</label>
-    <input  size="70"  type="text" id="label" name="label" value="${label?html}" role="input" />
+    <input  size="70"  type="text" id="label" name="label" value="${label?html}" />
 
     <#if editMode="add">
         <input type="hidden" name="rank" value="${newRank}" />

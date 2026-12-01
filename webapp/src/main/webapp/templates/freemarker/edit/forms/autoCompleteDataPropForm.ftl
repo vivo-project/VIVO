@@ -13,7 +13,7 @@
 <#--Display error messages if any-->
 <#if submissionErrors?has_content>
     <section id="error-alert" role="alert">
-        <img src="${urls.images}/iconAlert.png" width="24" height="24" alert="${i18n().error_alert_icon}" />
+        <img src="${urls.images}/iconAlert.png" width="24" height="24" alt="${i18n().error_alert_icon}" />
         <p>
 
         <#list submissionErrors?keys as errorFieldName>
@@ -27,13 +27,13 @@
 <#assign literalValues = "${editConfiguration.dataLiteralValuesAsString}" />
 
 <form class="customForm" action = "${submitUrl}" method="post">
-    <input type="hidden" name="editKey" id="editKey" value="${editKey}" role="input" />
+    <input type="hidden" name="editKey" id="editKey" value="${editKey}" />
     <#if editConfiguration.dataPredicatePublicDescription?has_content>
        <label for="${editConfiguration.dataLiteral}"><p class="propEntryHelpText">${editConfiguration.dataPredicatePublicDescription}</p></label>
     </#if>
 
     <p>
-		<input class="acSelector" size="50"  type="text" id="literal" name="literal" value="${literalValues!?html}" />
+		<input class="acSelector" size="50"  type="text" id="literal" name="literal" <#if !editConfiguration.dataPredicatePublicDescription?has_content>aria-label="${editConfiguration.formTitle?html}"</#if> value="${literalValues!?html}" />
 	</p>
 
 	<div class="acSelection">
@@ -46,7 +46,7 @@
 	</div>
     <br />
 
-    <input type="submit" id="submit" value="${editConfiguration.submitLabel}" role="button"/>
+    <input type="submit" id="submit" value="${editConfiguration.submitLabel}" aria-label="${editConfiguration.submitLabel}" role="button"/>
     <span class="or"> ${i18n().or} </span>
     <a title="${i18n().cancel_title}" href="${cancelUrl}">${i18n().cancel_link}</a>
 

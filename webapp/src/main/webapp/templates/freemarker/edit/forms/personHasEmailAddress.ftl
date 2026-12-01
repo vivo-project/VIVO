@@ -40,7 +40,7 @@
 <#--Display error messages if any-->
 <#if submissionErrors?has_content>
     <section id="error-alert" role="alert">
-        <img src="${urls.images}/iconAlert.png" width="24" height="24" alert="${i18n().error_alert_icon}" />
+        <img src="${urls.images}/iconAlert.png" width="24" height="24" alt="${i18n().error_alert_icon}" />
         <p>
             <#--Checking if any required fields are empty-->
             <#if lvf.submissionErrorExists(editSubmission, "emailAddress")>
@@ -54,10 +54,10 @@
 
 <section id="personHasAdditionalEmail" role="region">
 
-    <form id="personHasAdditionalEmail" class="customForm noIE67" action="${submitUrl}"  role="add/edit phone">
+    <form id="personHasAdditionalEmail" class="customForm noIE67" action="${submitUrl}">
 
         <p>
-            <label for="additionalEmail">${i18n().email_address} ${requiredHint}</label>
+            <label for="emailAddress">${i18n().email_address} ${requiredHint}</label>
             <input  size="35"  type="text" id="emailAddress" name="emailAddress" value="${emailAddressValue!?html}" />
         </p>
 

@@ -79,7 +79,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
     </#if>
 
     <section id="error-alert" role="alert">
-        <img src="${urls.images}/iconAlert.png" width="24" height="24" alert="${i18n().error_alert_icon}" />
+        <img src="${urls.images}/iconAlert.png" width="24" height="24" alt="${i18n().error_alert_icon}" />
         <p>
         <#--below shows examples of both printing out all error messages and checking the error message for a specific field-->
         <#list submissionErrors?keys as errorFieldName>
@@ -112,7 +112,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
 <@lvf.unsupportedBrowser  urls.base />
 
 
-    <form id="addGrantRoleToPerson" class="customForm noIE67" action="${submitUrl}"  role="add/edit grant role">
+    <form id="addGrantRoleToPerson" class="customForm noIE67" action="${submitUrl}">
 
         <p>
             <label for="grant">${i18n().grant_name} ${requiredHint}</label>
@@ -132,12 +132,12 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
 
         <h4>${i18n().years_of_grant_participation}</h4>
 			 						<#if htmlForElements?keys?seq_contains("startField")>
-			 							 <label class="dateTime" for="startField">${i18n().start_capitalized}</label>
+			 							 <label class="dateTime" for="startField-year">${i18n().start_capitalized}</label>
 			 							${htmlForElements["startField"]} ${yearHint}
 			 					 </#if>
 			 					 <p></p>
 			 					 <#if htmlForElements?keys?seq_contains("endField")>
-			 							<label class="dateTime" for="endField">${i18n().end_capitalized}</label>
+			 							<label class="dateTime" for="endField-year">${i18n().end_capitalized}</label>
 			 							${htmlForElements["endField"]} ${yearHint}
 					 	</#if>
 

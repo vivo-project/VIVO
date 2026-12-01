@@ -51,7 +51,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
         <#assign personLabelValue = personLabelDisplayValue />
     </#if>
     <section id="error-alert" role="alert">
-        <img src="${urls.images}/iconAlert.png" width="24" height="24" alert="${i18n().error_alert_icon}" />
+        <img src="${urls.images}/iconAlert.png" width="24" height="24" alt="${i18n().error_alert_icon}" />
         <p>
         <#if lvf.submissionErrorExists(editSubmission, "positionTitle")>
             ${i18n().enter_posn_title_value}<br />
@@ -89,7 +89,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
 
 <section id="organizationHasPositionHistory" role="region">
 
-	<form id="organizationHasPositionHistory" class="customForm noIE67" action="${submitUrl}"  role="add/edit position history">
+	<form id="organizationHasPositionHistory" class="customForm noIE67" action="${submitUrl}">
 	    <p>
 	        <label for="positionTitle">${i18n().position_title} ${requiredHint}</label>
 	        <input size="30" type="text" id="positionTitle" name="positionTitle" value="${positionTitleValue}" />
@@ -110,9 +110,9 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
 	        </#if>
 	    </select>
   	    <p>
-	        <label for="relatedIndLabel">${i18n().person_capitalized}: ${i18n().last_name} ${requiredHint}<span style="padding-left:322px">${i18n().first_name}  ${requiredHint}</span></label>
+	        <label for="person">${i18n().person_capitalized}: ${i18n().last_name} ${requiredHint}<span style="padding-left:322px">${i18n().first_name}  ${requiredHint}</span></label>
 	            <input class="acSelector" size="50"  type="text" id="person" name="personLabel" acGroupName="person" value="${personLabelValue}" >
-                <input  size="30"  type="text" id="firstName" name="firstName" value="${firstNameValue}" ><br />
+                <input  size="30"  type="text" id="firstName" name="firstName" aria-label="${i18n().first_name}" value="${firstNameValue}" ><br />
                 <input type="hidden" id="lastName" name="lastName" value="">
                 <input class="display" type="hidden" acGroupName="person" id="personDisplay" name="personLabelDisplay" value="${personLabelDisplayValue}" >
 	    </p>
@@ -131,12 +131,12 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
         <#--Need to draw edit elements for dates here-->
         <#assign htmlForElements = editConfiguration.pageData.htmlForElements />
         <#if htmlForElements?keys?seq_contains("startField")>
-  	        <label class="dateTime" for="startField">${i18n().start_capitalized}</label>
+  	        <label class="dateTime" for="startField-year">${i18n().start_capitalized}</label>
   			${htmlForElements["startField"]} ${yearHint}
         </#if>
         <br/>
         <#if htmlForElements?keys?seq_contains("endField")>
-  			<label class="dateTime" for="endField">${i18n().end_capitalized}</label>
+  			<label class="dateTime" for="endField-year">${i18n().end_capitalized}</label>
   		 	${htmlForElements["endField"]} ${yearHint}
         </#if>
     	<#--End draw elements-->
@@ -144,7 +144,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
 
         <p class="submit">
             <input type="hidden" id="editKey" name="editKey" value="${editKey}" />
-            <input type="submit" id="submit" value="${submitButtonText}"/>
+            <input type="submit" id="submit" value="${submitButtonText}" aria-label="${submitButtonText}"/>
             <span class="or"> ${i18n().or} </span><a class="cancel" href="${cancelUrl}" title="${i18n().cancel_title}">${i18n().cancel_link}</a>
         </p>
 

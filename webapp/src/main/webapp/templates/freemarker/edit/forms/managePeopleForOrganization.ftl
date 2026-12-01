@@ -16,12 +16,12 @@ ${i18n().check_people_to_exclude}
 
     <#list allSubclasses as sub>
     <h4>${sub}</h4>
-        <section id="pubsContainer" role="container">
+        <section id="pubsContainer">
         <#assign peeps = people[sub]>
         <ul >
             <#list peeps as person>
             <li>
-                <input type="checkbox" class="itemCheckbox" <#if person.hideThis??>checked</#if> />${person.name}<#if person.positionLabel??> <span class="listEmphasis">${person.positionLabel}</span></#if>
+                <input type="checkbox" class="itemCheckbox" aria-label="${person.name?html}" <#if person.hideThis??>checked</#if> />${person.name}<#if person.positionLabel??> <span class="listEmphasis">${person.positionLabel}</span></#if>
             </li>
             <script type="text/javascript">
                 itemData.push({

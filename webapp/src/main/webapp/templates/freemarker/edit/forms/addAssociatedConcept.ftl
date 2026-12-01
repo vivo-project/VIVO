@@ -17,7 +17,7 @@
 
 <#if submissionErrors?has_content>
     <section id="error-alert" role="alert">
-        <img src="${urls.images}/iconAlert.png" width="24" height="24" alert="${i18n().error_alert_icon}" />
+        <img src="${urls.images}/iconAlert.png" width="24" height="24" alt="${i18n().error_alert_icon}" />
         <p>
         <#--below shows examples of both printing out all error messages and checking the error message for a specific field-->
         <#list submissionErrors?keys as errorFieldName>
@@ -113,12 +113,12 @@
 		<#assign checkedSource = false />
 	<h4 class="services">${i18n().external_vocabulary_services}</h4>
     <#list sources?values?sort_by("label") as thisSource>
-        <input type="radio"  name="source" value="${thisSource.schema}" role="radio" <#if checkedSource = false><#assign checkedSource = true/>checked="checked"</#if>>
+        <input type="radio"  name="source" value="${thisSource.schema}" role="radio" aria-label="${thisSource.label?html}" <#if checkedSource = false><#assign checkedSource = true/>checked="checked"</#if>>
         <label class="inline" for="${thisSource.label}"> <a href="${thisSource.url}">${thisSource.label}</a> &nbsp;(${thisSource.description})</label>
         <br />
     </#list>
     <p class="inline-search">
-        <input type="text" id="searchTerm" label="Search" class="acSelector" size="35" />
+        <input type="text" id="searchTerm" aria-label="${i18n().search_service_btn}" class="acSelector" size="35" />
         <input type="button" class="submit concept-search" id="searchButton" name="searchButton" value="${i18n().search_service_btn}"/>&nbsp;
     </p><span id="createOwnOne"> ${i18n().or} &nbsp;<a href="${userDefinedConceptUrl}" title="${i18n().create_own_concept}">${i18n().create_own_concept}</a></span>
     <input type="hidden" id="conceptNode" name="conceptNode" value=""/> <!-- Field value populated by JavaScript -->
@@ -146,7 +146,7 @@
 
     <input type="hidden" name="editKey" id="editKey" value="${editKey}"/>
     <p class="submit">
-        <input type="submit" id="submit" name="submit" value="${i18n().add_selected_concept}" />
+        <input type="submit" id="submit" name="submit" value="${i18n().add_selected_concept}" aria-label="${i18n().add_selected_concept}" />
 
     </p>
     <div id="createOwnTwo"><br />

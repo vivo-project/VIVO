@@ -19,7 +19,7 @@
         <h4>${i18n().faculty_capitalized}</h4>
         <div id="tempSpacing">
             <span>${i18n().loading_faculty}&nbsp;&nbsp;&nbsp;
-                <img  src="${urls.images}/indicatorWhite.gif">
+                <img src="${urls.images}/indicatorWhite.gif" alt="${i18n().processing_indicator}">
             </span>
         </div>
         <div id="research-faculty-mbrs">
@@ -164,7 +164,7 @@
         </#list>
 	</table>
 	<ul>
-		<li><a href="${urls.base}/research" alt="${i18n().view_all_research}">${i18n().view_all}</a></li>
+        <li><a href="${urls.base}/research" alt="${i18n().view_all_research}">${i18n().view_all_research?capitalize}...</a></li>
 	</ul>
 </#macro>
 
@@ -214,7 +214,7 @@ var urlsBase = "${urls.base}";
         <div id="researcherTotal"></div>
         <div id="timeIndicatorGeo">
             <span>${i18n().loading_map_information}&nbsp;&nbsp;&nbsp;
-                <img  src="${urls.images}/indicatorWhite.gif">
+                <img src="${urls.images}/indicatorWhite.gif" alt="${i18n().processing_indicator}">
             </span>
         </div>
         <div id="mapGlobal" class="mapArea"></div>

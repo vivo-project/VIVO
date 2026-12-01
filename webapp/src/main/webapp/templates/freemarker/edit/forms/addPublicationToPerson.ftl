@@ -102,7 +102,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
     </#if>
 
     <section id="error-alert" role="alert">
-        <img src="${urls.images}/iconAlert.png" width="24" height="24" alert="${i18n().error_alert_icon}" />
+        <img src="${urls.images}/iconAlert.png" width="24" height="24" alt="${i18n().error_alert_icon}" />
         <p>
         <#--below shows examples of both printing out all error messages and checking the error message for a specific field-->
         <#if lvf.submissionErrorExists(editSubmission, "title")>
@@ -127,7 +127,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
 <section id="addPublicationToPerson" role="region">
 
 <@lvf.unsupportedBrowser urls.base/>
-<form id="addpublicationToPerson" class="customForm noIE67" action="${submitUrl}"  role="add/edit publication">
+<form id="addpublicationToPerson" class="customForm noIE67" action="${submitUrl}">
 
         <#--TODO: Check if possible to have existing publication options here in order to select-->
     <p class="inline"><label for="typeSelector">${i18n().publication_type}<#if editMode != "edit"> ${requiredHint}<#else>:</#if></label>
@@ -227,7 +227,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
             <span class="note">(${i18n().required_with_last_name})</span>
         </label>
         <input class="acSelector" size="50"  type="text" id="editor" name="editor" acGroupName="editor"  value="${editorValue}" />
-        <input  size="30"  type="text" id="firstName" name="firstName" value="${firstNameValue}" ><br />
+        <input  size="30"  type="text" id="firstName" name="firstName" aria-label="${i18n().first_name}" value="${firstNameValue}" ><br />
         <input type="hidden" id="lastName" name="lastName" value="">
         <input class="display" type="hidden" id="editorDisplay" name="editorDisplay" acGroupName="editor"  value="${editorDisplayValue}" />
     </p>
@@ -270,7 +270,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
         <label for="volume" id="volLabel">${i18n().volume_capitalized}</label>
         <label for="number" id="nbrLabel" class="vniLabels">${i18n().number_capitalized}</label>
         <label for="issue" id="issueLabel" class="vniLabels">${i18n().issue_capitalized}</label>
-        <label for="issue" id="chapterNbrLabel" class="vniLabels">${i18n().chapter_capitalized}</label>
+        <label for="chapterNbr" id="chapterNbrLabel" class="vniLabels">${i18n().chapter_capitalized}</label>
     </p>
     <p>
         <input  size="4" type="text" id="volume" name="volume" value="${volumeValue}" />
@@ -293,7 +293,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
     <p>
     <#assign htmlForElements = editConfiguration.pageData.htmlForElements />
     <#if htmlForElements?keys?seq_contains("dateTime")>
-        <label class="dateTime" for="pubDate">${i18n().publication_date}</label><p></p>
+        <label class="dateTime" for="dateTime-year">${i18n().publication_date}</label><p></p>
 		${htmlForElements["dateTime"]} ${yearHint}
     </#if>
     </p>
@@ -301,7 +301,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
 
        <p class="submit">
             <input type="hidden" name = "editKey" value="${editKey}"/>
-            <input type="submit" id="submit" value="${submitButtonText}"/><span class="or"> ${i18n().or} </span><a class="cancel" href="${cancelUrl}" title="${i18n().cancel_title}">${i18n().cancel_link}</a>
+            <input type="submit" id="submit" value="${submitButtonText}" aria-label="${submitButtonText}"/><span class="or"> ${i18n().or} </span><a class="cancel" href="${cancelUrl}" title="${i18n().cancel_title}">${i18n().cancel_link}</a>
        </p>
 
        <p id="requiredLegend" class="requiredHint">* ${i18n().required_fields}</p>

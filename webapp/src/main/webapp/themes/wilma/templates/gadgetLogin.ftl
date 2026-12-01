@@ -31,7 +31,7 @@ th {
                     Debug mode
                 </th>
                 <td>
-                    <input type="checkbox" name="debug" value="debug" checked="checked" />
+                    <input type="checkbox" name="debug" value="debug" checked="checked" aria-label="Debug mode" />
                 </td>
             </tr>
             <tr>
@@ -39,7 +39,7 @@ th {
                     Use Cache
                 </th>
                 <td>
-                    <input type="checkbox" name="useCache" value="useCache" />
+                    <input type="checkbox" name="useCache" value="useCache" aria-label="Use Cache" />
                 </td>
             </tr>
             <tr>

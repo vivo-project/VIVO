@@ -30,7 +30,7 @@ ${i18n().new_entry_for(editConfiguration.propertyPublicDomainTitle, editConfigur
 
 <#if submissionErrors?has_content >
     <section id="error-alert" role="alert">
-        <img src="${urls.images}/iconAlert.png" width="24" height="24" alert="${i18n().error_alert_icon}" />
+        <img src="${urls.images}/iconAlert.png" width="24" height="24" alt="${i18n().error_alert_icon}" />
         <p>
         <#list submissionErrors?keys as errorFieldName>
     	    <#if errorFieldName == "firstName">
@@ -54,7 +54,7 @@ ${i18n().new_entry_for(editConfiguration.propertyPublicDomainTitle, editConfigur
     </p>
 
     <p>
-        <label for="lastName">${i18n().middle_name} </label>
+        <label for="middleName">${i18n().middle_name} </label>
         <input size="30"  type="text" id="middleName" name="middleName" value="${middleNameValue}" />
     </p>
 
@@ -66,14 +66,14 @@ ${i18n().new_entry_for(editConfiguration.propertyPublicDomainTitle, editConfigur
     <input type="hidden" id="label" name="label" value="${labelValue}" />
 <#else>
     <p>
-        <label for="name">${i18n().name_capitalized} ${requiredHint}</label>
+        <label for="label">${i18n().name_capitalized} ${requiredHint}</label>
         <input size="30"  type="text" id="label" name="label" value="${labelValue}" />
     </p>
 </#if>
-    <input type="hidden" name="editKey" id="editKey" value="${editKey}" role="input" />
+    <input type="hidden" name="editKey" id="editKey" value="${editKey}" />
 
     <p class="submit">
-        <input type="submit" id="submit" value="${submitLabel}" role="submit" />
+        <input type="submit" id="submit" value="${submitLabel}" aria-label="${submitLabel}" />
         <span class="or"> ${i18n().or} </span>
         <a class="cancel" title="${i18n().cancel_title}" href="${editConfiguration.cancelUrl}">${i18n().cancel_link}</a>
     </p>
