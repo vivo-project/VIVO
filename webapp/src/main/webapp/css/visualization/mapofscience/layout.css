@@ -295,11 +295,15 @@ a.map-of-science-links {
     font-size:22px;
 }
 #noPublications-span a {
-    color: #84a655;
+    color: #536520;
     font-size:16px;
 }
 
 ul.error-list li {
     font-size: 0.81em;
     list-style: disc inside none;
+}
+
+.map-copyright a {
+    color: #0C5E7F;
 }

@@ -164,7 +164,7 @@ input#delete:visited {
     cursor: pointer;
     border: 0;
     margin: 0;
-    background-color: #398aac;
+    background-color: #2a7193;
     color: #fff;
     font-size: 14px;
     font-weight: normal;
@@ -182,7 +182,7 @@ input.form-button:hover {
 input.delete:hover,
 input#delete:hover {
     color: #fff;
-    background-color: #93c3d4;
+    background-color: #1f5a74;
 }
 .verbose-toggle,
 .verbose-toggle:active,
@@ -753,7 +753,7 @@ p.external-auth {
 }
 p.external-auth a.blue,
 p.external-auth a.blue:visited {
-     background-color: #398AAC;
+     background-color: #2A7193;
      width: 180px;
      margin-bottom: 17px;
      line-height: 1.3em;
@@ -821,7 +821,6 @@ input.search-homepage {
 		border: 0;
 		background-color: #f9fafa;
 		background-position: right;
-		opacity: .5;
 		text-align:right;
 }
 
@@ -1135,7 +1134,7 @@ ul#individual-tools-people li a {
 }
 .blue.button,
 .blue.button:visited {
-    background-color: #398aac;
+    background-color: #2a7193;
     color: #fff;
 }
 .blue.button:hover {
@@ -1146,10 +1145,10 @@ ul#individual-tools-people li a {
 /* INDIVIDUAL LIST --------------------------------->  */
 /* ------------------------------------------------->  */
 .pagination li.selectedNavPage {
-    color: #91b039;
+    color: #536520;
 }
 .rdfLink a {
-    color: #84a655;
+    color: #536520;
 }
 .individualList ul.individualData li {
     border-right: solid 1px #a0a0a0;
