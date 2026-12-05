@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - rel-*-maint
   workflow_dispatch:
 
 jobs:
@@ -12,12 +13,13 @@ jobs:
 
     env:
       MAVEN_OPTS: -Xmx1024M
+      LATEST_RELEASE_BRANCH: ${{ vars.LATEST_RELEASE_BRANCH || 'rel-1.16-maint' }}
 
     steps:
       - uses: actions/checkout@v2
 
       - name: Clone Vitro
-        run: git clone https://github.com/vivo-project/Vitro.git ../Vitro
+        run: git clone --branch "${GITHUB_REF_NAME}" --single-branch https://github.com/vivo-project/Vitro.git ../Vitro
 
       - name: Maven Cache
         uses: actions/cache@v4
@@ -33,9 +35,7 @@ jobs:
           java-version: 11
 
       - name: Maven Build
-        run: |
-          cd ../VIVO
-          mvn clean install -Dvivo-dir=/usr/local/vivo/home -Dapp-name=vivo -Ddefault-theme=wilma
+        run: mvn clean install -Dvivo-dir=/usr/local/vivo/home -Dapp-name=vivo -Ddefault-theme=wilma
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v1
@@ -48,15 +48,37 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      
+
+      - name: Determine Docker tag
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF_NAME}" == "main" ]]; then
+            DOCKER_TAG="development"
+          elif [[ "${GITHUB_REF_NAME}" == "${LATEST_RELEASE_BRANCH}" ]]; then
+            DOCKER_TAG="latest"
+          elif [[ "${GITHUB_REF_NAME}" =~ ^rel-([0-9]+\.[0-9]+\.[0-9]+)-maint$ ]]; then
+            DOCKER_TAG="vivo-${BASH_REMATCH[1]}"
+          elif [[ "${GITHUB_REF_NAME}" =~ ^rel-([0-9]+\.[0-9]+)-maint$ ]]; then
+            DOCKER_TAG="vivo-${BASH_REMATCH[1]}.0"
+          else
+            DOCKER_TAG="$(printf '%s' "${GITHUB_REF_NAME}" | sed -E 's/[^a-zA-Z0-9_.-]/-/g; s/^[.-]+//')"
+            DOCKER_TAG="${DOCKER_TAG:0:128}"
+            if [[ -z "$DOCKER_TAG" ]]; then
+              DOCKER_TAG="sha-${GITHUB_SHA:0:7}"
+            fi
+          fi
+          echo "DOCKER_TAG=$DOCKER_TAG" >> "$GITHUB_ENV"
+          echo "Docker tag: $DOCKER_TAG"
+
       - name: Build and push
         id: docker_build
         uses: docker/build-push-action@v2
         with:
           context: .
           file: ./Dockerfile
+          platforms: linux/amd64,linux/arm64
           push: true
-          tags: vivoweb/vivo:latest
+          tags: vivoweb/vivo:${{ env.DOCKER_TAG }}
 
       - name: Image digest
-        run: echo ${{ steps.docker_build.outputs.digest }}
+        run: echo "${{ steps.docker_build.outputs.digest }}"
