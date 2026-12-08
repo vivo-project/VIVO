@@ -222,7 +222,7 @@ class CsvFileHarvestJob implements FileHarvestJob {
                 StringBuilder errorMsg = new StringBuilder("File header does not match template");
                 for (CSVRecord cRecord : cReader) {
                     rowNum++;
-                    if (false) {
+                    if (rowNum == 1) {
                         numberFields = cRecord.size();
                         errorMsg.append("file header items: ");
                         for(int i = 0; i < cRecord.size(); i++) {
