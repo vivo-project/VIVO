@@ -157,7 +157,7 @@ var CopyrightPanel = ControlPanel.extend({
 	initCopyRight: function() {
 		var me = this;
 		var html = me.options.html;
-		var copyright = $("<div />").css("padding", "0px 5px 2px 5px").css("font-size", "75%").css("text-align", "center");
+		var copyright = $("<div />").addClass("map-copyright").css("padding", "0px 5px 2px 5px").css("font-size", "75%").css("text-align", "center");
 		if (html) {
 			copyright.html(html);
 		}

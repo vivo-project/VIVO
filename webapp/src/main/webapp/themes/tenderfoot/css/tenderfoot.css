@@ -86,7 +86,7 @@ body {
 }
 
 .row.title {
-    background: #398AAC;
+    background: #2A7193;
     padding-top: 7px;
     padding-bottom: 3px;
 }
@@ -292,7 +292,7 @@ h2 {
     line-height: 1.5em;
 }
 h2 a {
-    color: #2485ae;
+    color: #12739D;
 }
 h2 a:link,
 h2 a:visited {
