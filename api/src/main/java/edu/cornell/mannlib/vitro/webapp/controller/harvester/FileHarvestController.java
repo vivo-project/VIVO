@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.annotation.WebServlet;
@@ -36,15 +35,12 @@ import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
-import edu.cornell.mannlib.vitro.webapp.application.ApplicationUtils;
-import edu.cornell.mannlib.vitro.webapp.config.ConfigurationProperties;
 import edu.cornell.mannlib.vitro.webapp.controller.VitroRequest;
 import edu.cornell.mannlib.vitro.webapp.controller.freemarker.FreemarkerHttpServlet;
 import edu.cornell.mannlib.vitro.webapp.controller.freemarker.UrlBuilder;
 import edu.cornell.mannlib.vitro.webapp.controller.freemarker.responsevalues.ExceptionResponseValues;
 import edu.cornell.mannlib.vitro.webapp.controller.freemarker.responsevalues.ResponseValues;
 import edu.cornell.mannlib.vitro.webapp.controller.freemarker.responsevalues.TemplateResponseValues;
-import edu.cornell.mannlib.vitro.webapp.filestorage.impl.FileStorageImplWrapper;
 
 @WebServlet(name = "FileHarvestController", urlPatterns = {"/harvester/harvest"})
 public class FileHarvestController extends FreemarkerHttpServlet {
@@ -66,6 +62,8 @@ public class FileHarvestController extends FreemarkerHttpServlet {
     private static final String MODE_CHECK_STATUS = "checkStatus";
     private static final String MODE_DOWNLOAD_TEMPLATE = "template";
 
+    private static final long MAX_MULTIPART_FILE_SIZE_BYTES = 1024L * 1024L;
+
 
     /**
      * Stores information about the Harvester thread for a particular user session.
@@ -79,33 +77,9 @@ public class FileHarvestController extends FreemarkerHttpServlet {
     private static final List<String> knownJobs = new ArrayList<String>();
 
 
-    /**
-     * Relative path from the VIVO Uploads directory to the root location where user-uploaded files will be stored.  Include
-     * final slash.
-     */
-    private static final String PATH_TO_UPLOADS = "harvester/";
-
-    /**
-     * Relative path from the Harvester root directory to the main area reserved for the VIVO File Harvest feature.  Include
-     * final slash.
-     */
-    private static final String PATH_TO_FILE_HARVEST_ROOT = "vivo/";
-
-    /**
-     * Relative path from the Harvester root directory to the directory where user-downloadable template files are stored.
-     * Include final slash.
-     */
-    public static final String PATH_TO_TEMPLATE_FILES = PATH_TO_FILE_HARVEST_ROOT + "templates/";
-
-    /**
-     * Relative path from the Harvester root directory to the directory containing the script templates.  Include final slash.
-     */
-    public static final String PATH_TO_HARVESTER_SCRIPTS = PATH_TO_FILE_HARVEST_ROOT + "scripts/";
-
-    /**
-     * Relative path from the Harvester root directory to the directory containing the script templates.  Include final slash.
-     */
-    public static final String PATH_TO_HARVESTED_DATA = PATH_TO_FILE_HARVEST_ROOT + "harvested-data/";
+    public static final String PATH_TO_TEMPLATE_FILES = CsvFileHarvestJob.PATH_TO_TEMPLATE_FILES;
+    public static final String PATH_TO_HARVESTER_SCRIPTS = CsvFileHarvestJob.PATH_TO_HARVESTER_SCRIPTS;
+    public static final String PATH_TO_HARVESTED_DATA = CsvFileHarvestJob.PATH_TO_HARVESTED_DATA;
 
 
     static {
@@ -132,7 +106,7 @@ public class FileHarvestController extends FreemarkerHttpServlet {
 
     @Override
 	public long maximumMultipartFileSize() {
-    	return 1024 * 1024;
+    	return MAX_MULTIPART_FILE_SIZE_BYTES;
 	}
 
 
@@ -155,7 +129,7 @@ public class FileHarvestController extends FreemarkerHttpServlet {
             FileHarvestJob jobObject = getJob(vreq, job);
 
             Map<String, Object> body = new HashMap<String, Object>();
-            String harvesterPath = getHarvesterPath(vreq);
+            String harvesterPath = CsvFileHarvestJob.getHarvesterPath(vreq);
             //body.put("uploadPostback", "false");
             body.put("paramFirstUpload", PARAMETER_FIRST_UPLOAD);
             body.put("paramUploadedFile", PARAMETER_UPLOADED_FILE);
@@ -191,12 +165,7 @@ public class FileHarvestController extends FreemarkerHttpServlet {
      */
     public static String getHarvesterPath(HttpServletRequest req)
     {
-    	String pathToHarvester = ConfigurationProperties.getBean(req).getProperty("harvester.location");
-    	if (pathToHarvester == null) {
-    		log.error("The runtime.properties file does not contain a value for 'harvester.location'");
-    		return "";
-    	}
-    	return pathToHarvester;
+        return CsvFileHarvestJob.getHarvesterPath(req);
     }
 
     /**
@@ -205,20 +174,7 @@ public class FileHarvestController extends FreemarkerHttpServlet {
      */
     public static String getFileHarvestRootPath(HttpServletRequest req)
     {
-        String fileHarvestRootPath = getHarvesterPath(req) + PATH_TO_FILE_HARVEST_ROOT;
-        return fileHarvestRootPath;
-    }
-
-    /**
-     * Returns the base directory used for all File Harvest uploads.
-     * @param context the current servlet context
-     * @return the base directory for file harvest uploads
-     * @throws Exception if the Vitro home directory could not be found
-     */
-    private static String getUploadPathBase(ServletContext context) throws Exception
-    {
-        String vitroHomeDirectoryName = ApplicationUtils.instance().getHomeDirectory().getPath().toString();
-        return vitroHomeDirectoryName + "/" + FileStorageImplWrapper.FILE_STORAGE_SUBDIRECTORY + "/" + PATH_TO_UPLOADS;
+        return CsvFileHarvestJob.getFileHarvestRootPath(req);
     }
 
     /**
@@ -253,13 +209,7 @@ public class FileHarvestController extends FreemarkerHttpServlet {
      * @return the path to the location where uploaded files will be saved.  This path will end in a slash (/)
      */
     public static String getUploadPath(VitroRequest vreq) {
-        try {
-            String path = getUploadPathBase(vreq.getSession().getServletContext()) + getSessionId(vreq) + "/";
-            return path;
-        } catch(Exception e) {
-            log.error(e, e);
-            throw new RuntimeException(e);
-        }
+        return CsvFileHarvestJob.getUploadPath(vreq);
     }
 
     @Override
@@ -310,7 +260,7 @@ public class FileHarvestController extends FreemarkerHttpServlet {
             String jobParameter = vreq.getParameter(PARAMETER_JOB);
 
             //get the location where we want to save the files (it will end in a slash), then create a File object out of it
-            String path = getUploadPath(vreq);
+            String path = CsvFileHarvestJob.getUploadPath(vreq);
             File directory = new File(path);
 
             //if this is a page refresh, we do not want to save stale files that the user doesn't want anymore, but we
@@ -541,7 +491,7 @@ public class FileHarvestController extends FreemarkerHttpServlet {
      * @return the location in which the ready-to-run scripts will be placed
      */
     private static String getScriptFileLocation(HttpServletRequest req) {
-        return getHarvesterPath(req) + PATH_TO_HARVESTER_SCRIPTS + "temp/";
+        return CsvFileHarvestJob.getHarvesterPath(req) + CsvFileHarvestJob.PATH_TO_HARVESTER_SCRIPTS + "temp/";
     }
 
 
