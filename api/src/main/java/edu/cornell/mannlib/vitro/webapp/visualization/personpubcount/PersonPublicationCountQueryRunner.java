@@ -64,6 +64,17 @@ public class PersonPublicationCountQueryRunner implements QueryRunner<Set<Activi
 
 	}
 
+	/**
+	 * The profile list drops an authorship when hideFromDisplay has any non-empty
+	 * value. Manage publications writes the plain literal "true". The sparkline
+	 * is built from this construct, so the same authorships have to be left out.
+	 */
+	private static final String EXCLUDE_HIDDEN_AUTHORSHIP =
+			"    FILTER NOT EXISTS {\n"
+			+ "        ?authorshipNode core:hideFromDisplay ?hideThis .\n"
+			+ "        FILTER (STR(?hideThis) != \"\")\n"
+			+ "    }\n";
+
 	private String getSparqlConstruct(String queryURI) {
 		String sparqlQuery = QueryConstants.getSparqlPrefixQuery()
 				+ "CONSTRUCT \n"
@@ -84,6 +95,7 @@ public class PersonPublicationCountQueryRunner implements QueryRunner<Set<Activi
 				+ "	   ?document rdf:type bibo:Document ; \n"
 				+ "              rdfs:label ?documentLabel ;\n"
 				+ "              vitro:mostSpecificType ?publicationType .\n"
+				+ EXCLUDE_HIDDEN_AUTHORSHIP
 				+ "    } UNION {\n"
 				+ "    <" + queryURI + "> rdf:type foaf:Person ;\n"
 				+ "                       core:relatedBy ?authorshipNode .  \n"
@@ -92,6 +104,7 @@ public class PersonPublicationCountQueryRunner implements QueryRunner<Set<Activi
 				+ "	   ?document rdf:type bibo:Document . \n"
 				+ "    ?document core:dateTimeValue ?dateTimeValue . \n"
 				+ "    ?dateTimeValue core:dateTime ?publicationDate .\n"
+				+ EXCLUDE_HIDDEN_AUTHORSHIP
 				+ "    }\n"
 				+ "}\n";
 
@@ -147,7 +160,9 @@ public class PersonPublicationCountQueryRunner implements QueryRunner<Set<Activi
 				consumer.processResultSet(qe.execSelect());
 
 				Statement authorLabel = model.getProperty(ResourceFactory.createResource(this.personURI), RDFS.label);
-				authorName = authorLabel.getObject().asLiteral().getString();
+				if (authorLabel != null && authorLabel.getObject().isLiteral()) {
+					authorName = authorLabel.getObject().asLiteral().getString();
+				}
 			} finally {
 				qe.close();
 			}
