@@ -22,11 +22,8 @@ import edu.cornell.mannlib.orcidclient.OrcidClientException;
 import edu.cornell.mannlib.orcidclient.context.OrcidClientContext;
 import edu.cornell.mannlib.orcidclient.context.OrcidClientContext.Setting;
 import edu.cornell.mannlib.vitro.webapp.config.ConfigurationProperties;
-import edu.cornell.mannlib.vitro.webapp.modelaccess.ModelAccess;
 import edu.cornell.mannlib.vitro.webapp.startup.StartupStatus;
 import edu.cornell.mannlib.vivo.orcid.controller.OrcidAbstractHandler;
-import edu.cornell.mannlib.vivo.orcid.service.OrcidSyncService;
-import edu.cornell.mannlib.vivo.orcid.util.SchedulerManager;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -63,15 +60,6 @@ public class OrcidContextSetup implements ServletContextListener {
         initializeOrcidClientContext(props, ss);
 
         checkForCommonNameProperty(props, ss);
-
-        SchedulerManager.scheduleTasks(
-            new OrcidSyncService(
-                props.getProperty("orcid.clientId"),
-                props.getProperty("orcid.clientPassword"),
-                props.getProperty("orcid.api"),
-                ModelAccess.on(ctx).getRDFService()
-            )
-        );
     }
 
     private void initializeOrcidClientContext(ConfigurationProperties props,
@@ -114,7 +102,7 @@ public class OrcidContextSetup implements ServletContextListener {
 
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
-        SchedulerManager.shutdown();
+        // Nothing to tear down.
     }
 
 }

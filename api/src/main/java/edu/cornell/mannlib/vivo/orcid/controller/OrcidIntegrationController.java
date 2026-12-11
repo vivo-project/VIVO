@@ -20,7 +20,9 @@ import edu.cornell.mannlib.vitro.webapp.controller.VitroRequest;
 import edu.cornell.mannlib.vitro.webapp.controller.authenticate.LogoutRedirector;
 import edu.cornell.mannlib.vitro.webapp.controller.freemarker.FreemarkerHttpServlet;
 import edu.cornell.mannlib.vitro.webapp.controller.freemarker.responsevalues.ExceptionResponseValues;
+import edu.cornell.mannlib.vitro.webapp.controller.freemarker.responsevalues.NotAuthorizedResponseValues;
 import edu.cornell.mannlib.vitro.webapp.controller.freemarker.responsevalues.ResponseValues;
+import edu.cornell.mannlib.vivo.orcid.OrcidIdDataGetter;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -121,6 +123,10 @@ public class OrcidIntegrationController extends FreemarkerHttpServlet {
                 return new OrcidAuthExternalIdsHandler(vreq).exec();
             } else if (PATHINFO_ADD_EXTERNAL_ID.equals(pathInfo)) {
                 return new OrcidAddExternalIdHandler(vreq).exec();
+            } else if (isPushPath(pathInfo) &&
+                !OrcidIdDataGetter.isAuthorizedForProfile(vreq, vreq.getParameter("profileUri"))) {
+                return new NotAuthorizedResponseValues("Not authorized to manage ORCID push for "
+                    + vreq.getParameter("profileUri"));
             } else if (PATHINFO_ALLOW_PUSH.equals(pathInfo)) {
                 return new OrcidAllowPushHandler(vreq).exec();
             } else if (PATHINFO_DISALLOW_PUSH.equals(pathInfo)) {
@@ -133,6 +139,11 @@ public class OrcidIntegrationController extends FreemarkerHttpServlet {
         } catch (Exception e) {
             return new ExceptionResponseValues(e, SC_INTERNAL_SERVER_ERROR);
         }
+    }
+
+    private boolean isPushPath(String pathInfo) {
+        return PATHINFO_ALLOW_PUSH.equals(pathInfo) || PATHINFO_DISALLOW_PUSH.equals(pathInfo)
+            || PATHINFO_SYNC_NOW.equals(pathInfo);
     }
 
     /**

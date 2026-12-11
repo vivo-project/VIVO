@@ -81,7 +81,11 @@ public class OrcidTokenExchange {
                 try (InputStream es = connection.getErrorStream();
                      BufferedReader reader = new BufferedReader(new InputStreamReader(es))) {
                     String errorResponse = reader.lines().collect(Collectors.joining());
-                    throw new IOException("Token exchange failed: " + responseCode + " - " + errorResponse);
+                    String message = "Token exchange failed: " + responseCode + " - " + errorResponse;
+                    if (responseCode >= 400 && responseCode < 500) {
+                        throw new TokenRejectedException(message);
+                    }
+                    throw new IOException(message);
                 }
             }
         } finally {
@@ -124,6 +128,12 @@ public class OrcidTokenExchange {
     /**
      * Simple POJO for token response
      */
+    public static class TokenRejectedException extends IOException {
+        public TokenRejectedException(String message) {
+            super(message);
+        }
+    }
+
     public static class OrcidTokenResponse {
         private final String accessToken;
         private final String refreshToken;

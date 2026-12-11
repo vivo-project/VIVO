@@ -30,16 +30,22 @@ public class OrcidSyncNowHandler extends OrcidAbstractHandler {
 
         log.info("Starting manual sync for: " + individualUri);
 
-        String accessToken =
-            getBoundTokenForIndividual(individualUri, OrcidInternalOperationsUtil.ACCESS_TOKEN_PROPERTY);
-
         ConfigurationProperties props = ConfigurationProperties.getInstance();
-        new OrcidSyncService(
+        OrcidSyncService syncService = new OrcidSyncService(
             props.getProperty("orcid.clientId"),
             props.getProperty("orcid.clientPassword"),
             props.getProperty("orcid.api"),
             vreq.getRDFService()
-        ).syncOrcidIndividual(individualUri, accessToken);
+        );
+
+        if (syncService.refreshTokenIfExpired(individualUri)) {
+            String accessToken =
+                getBoundTokenForIndividual(individualUri, OrcidInternalOperationsUtil.ACCESS_TOKEN_PROPERTY);
+            syncService.syncOrcidIndividual(individualUri, accessToken);
+        } else {
+            log.warn("Skipping manual sync for " + individualUri + ": ORCID access token expired and could not be "
+                + "refreshed.");
+        }
 
         return new RedirectResponseValues(
             occ.getSetting(OrcidClientContext.Setting.WEBAPP_BASE_URL) + "individual?uri=" + individualUri);

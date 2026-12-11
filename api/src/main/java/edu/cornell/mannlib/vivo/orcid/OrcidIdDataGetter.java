@@ -75,7 +75,7 @@ public class OrcidIdDataGetter implements DataGetter {
                 return EMPTY_RESULT;
             }
 
-            boolean isAuthorizedToConfirm = figureIsAuthorizedtoConfirm(individualUri);
+            boolean isAuthorizedToConfirm = isAuthorizedForProfile(vreq, individualUri);
             List<OrcidInfo> orcids = runSparqlQuery(individualUri);
             return buildMap(isAuthorizedToConfirm, orcids, individualUri);
         } catch (Exception e) {
@@ -106,7 +106,7 @@ public class OrcidIdDataGetter implements DataGetter {
      * You are authorized to confirm an orcId only if you are a self-editor or
      * root.
      */
-    private boolean figureIsAuthorizedtoConfirm(String individualUri) {
+    public static boolean isAuthorizedForProfile(VitroRequest vreq, String individualUri) {
         IdentifierBundle ids = RequestIdentifiers.getIdBundleForRequest(vreq);
         boolean isSelfEditor = HasProfile.getProfileUris(ids).contains(
             individualUri);
