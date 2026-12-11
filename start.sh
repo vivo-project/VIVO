@@ -172,7 +172,7 @@ function_update_search_engine_type() {
   )
 
   # OpenSearch
-  open_sed_args=elastic_sed_args
+  open_sed_args=("${elastic_sed_args[@]}")
 
   # Append the search-engine-specific conversions
   case "$engine" in
