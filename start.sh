@@ -161,27 +161,18 @@ function_update_search_engine_type() {
 
   # Set to Solr
   sed_args=(
-    -e '/^[[:blank:]]*#/!s|^([[:blank:]]*:wraps[[:blank:]]+):elasticSearchEngine([[:blank:]]+[.])$|\1:solrSearchEngine\2|'
-    -e '/^[[:blank:]]*#/!s|^([[:blank:]]*):elasticSearchEngine([[:blank:]]*)(.*)$|\1:solrSearchEngine\2\3|'
-    -e '/^[[:blank:]]*#/!s|^([[:blank:]]*a[[:blank:]]+)vitroWebapp:searchengine[.]elastic[.]ElasticSearchEngine(.*)$|\1vitroWebapp:searchengine.solr.SolrSearchEngine\2|'
-    -e '/^[[:blank:]]*#/!s|^([[:blank:]]*:wraps[[:blank:]]+):openSearchEngine([[:blank:]]+[.])$|\1:solrSearchEngine\2|'
-    -e '/^[[:blank:]]*#/!s|^([[:blank:]]*):openSearchEngine([[:blank:]]*)(.*)$|\1:solrSearchEngine\2\3|'
-    -e '/^[[:blank:]]*#/!s|^([[:blank:]]*a[[:blank:]]+)vitroWebapp:searchengine[.]open[.]OpenSearchEngine(.*)$|\1vitroWebapp:searchengine.solr.SolrSearchEngine\2|'
+    -e '/^[[:blank:]]*#/!s/:elasticSearchEngine/:solrSearchEngine/g'
+    -e '/^[[:blank:]]*#/!s/vitroWebapp:searchengine\.elasticsearch\.ElasticSearchEngine/vitroWebapp:searchengine\.solr\.SolrSearchEngine/g'
   )
 
   # ElasticSearch
   elastic_sed_args=(
-    -e '/^[[:blank:]]*#/!s|^([[:blank:]]*:wraps[[:blank:]]+):solrSearchEngine([[:blank:]]+[.])$|\1:elasticSearchEngine\2|'
-    -e '/^[[:blank:]]*#/!s|^([[:blank:]]*):solrSearchEngine([[:blank:]]*)(.*)$|\1:elasticSearchEngine\2\3|'
-    -e '/^[[:blank:]]*#/!s|^([[:blank:]]*a[[:blank:]]+)vitroWebapp:searchengine[.]solr[.]SolrSearchEngine(.*)$|\1vitroWebapp:searchengine.elastic.ElasticSearchEngine\2|'
+    -e '/^[[:blank:]]*#/!s/:solrSearchEngine/:elasticSearchEngine/g'
+    -e '/^[[:blank:]]*#/!s/vitroWebapp:searchengine\.solr\.SolrSearchEngine/vitroWebapp:searchengine\.elasticsearch\.ElasticSearchEngine/g'
   )
 
   # OpenSearch
-  open_sed_args=(
-    -e '/^[[:blank:]]*#/!s|^([[:blank:]]*:wraps[[:blank:]]+):solrSearchEngine([[:blank:]]+[.])$|\1:openSearchEngine\2|'
-    -e '/^[[:blank:]]*#/!s|^([[:blank:]]*):solrSearchEngine([[:blank:]]*)(.*)$|\1:openSearchEngine\2\3|'
-    -e '/^[[:blank:]]*#/!s|^([[:blank:]]*a[[:blank:]]+)vitroWebapp:searchengine[.]solr[.]SolrSearchEngine(.*)$|\1vitroWebapp:searchengine.open.OpenSearchEngine\2|'
-  )
+  open_sed_args=elastic_sed_args
 
   # Append the search-engine-specific conversions
   case "$engine" in
@@ -189,7 +180,7 @@ function_update_search_engine_type() {
     opensearch)    sed_args+=("${open_sed_args[@]}") ;;
   esac
 
-  if ! sed -E -i.bak "${sed_args[@]}" "$file"; then
+  if ! sed -i.bak "${sed_args[@]}" "$file"; then
     echo "ERROR: Could not update $file SEARCH_ENGINE_TYPE = $engine"
     return 1
   fi
