@@ -30,7 +30,7 @@
 // -----------------------------------------------------------------------------
 // Globals
 var egoURI = "${egoURI}";
-var unEncodedEgoURI = "${egoURIParam}";
+var unEncodedEgoURI = "${egoURIParam?js_string}";
 var egoCoAuthorshipDataFeederURL = "${egoCoAuthorshipDataFeederURL}";
 var egoCoAuthorsListDataFileURL = "${egoCoAuthorsListDataFileURL}";
 var contextPath = "${urls.base}";
@@ -70,7 +70,7 @@ $(document).ready(function(){
     processProfileInformation("ego_label",
                               "ego_moniker",
                               "ego_profile_image",
-                              JSON.parse(getWellFormedURLs("${egoURIParam}", "profile_info")));
+                              JSON.parse(getWellFormedURLs("${egoURIParam?js_string}", "profile_info")));
 
     <#if (numOfCoAuthorShips?? && numOfCoAuthorShips <= 0) || (numOfAuthors?? && numOfAuthors <= 0) >
         if ($('#ego_label').text().length > 0) {
@@ -81,7 +81,7 @@ $(document).ready(function(){
 
     $.ajax({
             url: "${urls.base}/visualizationAjax",
-            data: ({vis: "utilities", vis_mode: "SHOW_GRANTS_LINK", uri: '${egoURIParam}'}),
+            data: ({vis: "utilities", vis_mode: "SHOW_GRANTS_LINK", uri: '${egoURIParam?js_string}'}),
             dataType: "json",
             success:function(data){
 
