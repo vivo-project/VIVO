@@ -3,16 +3,39 @@
 set -e
 
 # allow easier debugging with `docker run -e VERBOSE=yes`
-if [[ "$VERBOSE" = "yes" ]]; then
+if [[ "$VERBOSE" == "yes" ]]; then
   set -x
 else
   echo "Using VERBOSE = no (VERBOSE: yes/no)"
 fi
 
+# variables
+declare -r VIVO_HOME=${VIVO_HOME:-/usr/local/vivo/home}
+declare -r CATALINA_HOME=${CATALINA_HOME:-/usr/local/tomcat}
+declare -r TOMCAT_CONTEXT_PATH=${TOMCAT_CONTEXT_PATH:-ROOT}
+declare -r TOMCAT_CONTEXT_MARKER="$CATALINA_HOME/webapps/.war-deployed"
+declare -r RUNTIME_PROPERTIES="$VIVO_HOME/config/runtime.properties"
+declare -r APPLICATION_SETUP="$VIVO_HOME/config/applicationSetup.n3"
+
+# VIVO_HOME must exist
+if [[ ! -d "$VIVO_HOME" ]]; then
+  echo "ERROR: VIVO_HOME = '$VIVO_HOME' is not a valid directory"
+  exit 1
+fi
+
+# CATALINA_HOME must exist
+if [[ ! -d "$CATALINA_HOME" ]]; then
+  echo "ERROR: CATALINA_HOME = '$CATALINA_HOME' is not a valid directory"
+  exit 1
+fi
+
 # allow easier reset home with `docker run -e RESET_HOME=true`
-if [[ "$RESET_HOME" = "true" ]]; then
-  echo "Clearing VIVO HOME $VIVO_HOME RESET_HOME = $RESET_HOME"
-  find "$VIVO_HOME" -mindepth 1 -delete
+if [[ "$RESET_HOME" == "true" ]]; then
+  echo "Clearing $VIVO_HOME RESET_HOME = '$RESET_HOME'"
+  if ! find "$VIVO_HOME" -mindepth 1 -delete; then
+    echo "ERROR: Clearing $VIVO_HOME failed (RESET_HOME = true/false)"
+    exit 1
+  fi
 else
   echo "Using existing $VIVO_HOME (RESET_HOME: true/false)"
 fi
@@ -20,146 +43,84 @@ fi
 # copy home config if not exists
 if [[ ! -d "$VIVO_HOME/config" ]]; then
   echo "Copying /vivo-artifacts/home/config to $VIVO_HOME/config"
-  cp -r "/vivo-artifacts/home/config" "$VIVO_HOME/config"
+  if ! cp -r "/vivo-artifacts/home/config" "$VIVO_HOME/config"; then
+    echo "ERROR: Copying /vivo-artifacts/home/config $VIVO_HOME/config failed"
+    exit 1
+  fi
 else
   echo "Using existing $VIVO_HOME/config"
 fi
 
-# copy runtime.properties if it does not already exist in target home directory
-if [[ -f "$VIVO_HOME/config/example.runtime.properties" ]]; then
-  if [[ ! -f "$VIVO_HOME/config/runtime.properties" || "$RECONFIGURE" == true ]]; then
-    echo "Copying example.runtime.properties to $VIVO_HOME/config/runtime.properties"
-    cp "$VIVO_HOME/config/example.runtime.properties" "$VIVO_HOME/config/runtime.properties"
+# helper function to copy configuration file from template
+function_copy_from_template() {
+  local file="$1"
+
+  if [[ ! -f "$VIVO_HOME/config/example.$file" ]]; then
+    echo "ERROR: $VIVO_HOME/config/example.$file doesn't exist"
+    return 1
   else
-    echo "Using existing $VIVO_HOME/config/runtime.properties (RECONFIGURE: true/false)"
-  fi
-else
-  echo "ERROR: $VIVO_HOME/config/example.runtime.properties doesn't exist"
-fi
-
-# copy applicationSetup.n3 if it does not already exist in target home directory
-if [[ -f "$VIVO_HOME/config/example.applicationSetup.n3" ]]; then
-  if [[ ! -f "$VIVO_HOME/config/applicationSetup.n3" || "$RECONFIGURE" == true ]]; then
-    echo "Copying example.applicationSetup.n3 to $VIVO_HOME/config/applicationSetup.n3"
-    cp "$VIVO_HOME/config/example.applicationSetup.n3" "$VIVO_HOME/config/applicationSetup.n3"
-  else
-    echo "Using existing $VIVO_HOME/config/applicationSetup.n3 (RECONFIGURE: true/false)"
-  fi
-else
-  echo "ERROR: $VIVO_HOME/config/example.applicationSetup.n3 doesn't exist"
-fi
-
-# deploy TOMCAT_CONTEXT_PATH and set TOMCAT_CONTEXT_MARKER after deployment
-# if LOAD_SAMPLE_DATA = true download sample data and add the WAR file
-function_load_sample_data() {
-  local url="$SAMPLE_DATA_REPO_URL"
-  local branch="$SAMPLE_DATA_BRANCH"
-  local sample_dir="${SAMPLE_DATA_DIRECTORY:-./}"
-  local repo_clone_dir="vivo-sample-data"
-  local src="$repo_clone_dir/$sample_dir"
-  local war="$CATALINA_HOME/webapps/${TOMCAT_CONTEXT_PATH}.war"
-  local war_dir="WEB-INF/resources/home-files/rdf/abox/filegraph"
-  local tmp file message="" missing=false
-
-  # check requirements
-  if [[ -z "$url" ]]; then
-    echo "ERROR: SAMPLE_DATA_REPO_URL can't be empty with LOAD_SAMPLE_DATA"
-    missing=true
-  fi
-  if [[ -z "$branch" ]]; then
-    echo "ERROR: SAMPLE_DATA_BRANCH can't be empty with LOAD_SAMPLE_DATA"
-    missing=true
-  fi
-  if [[ "$missing" == true ]]; then
-    return 1
-  fi
-
-  # clone git repository
-  rm -rf -- "$repo_clone_dir"
-  if ! git clone --branch "$branch" --single-branch "$url" "$repo_clone_dir"; then
-    echo "ERROR: Failed cloning repository $url"
-    rm -rf -- "$repo_clone_dir"
-    return 1
-  fi
-
-  # create temporary directories
-  if ! tmp=$(mktemp -d); then
-    echo "ERROR: Failed creating a temporary directory for sample data"
-    rm -rf -- "$tmp"
-    return 1
-  fi
-  if ! mkdir -p -- "$tmp/$war_dir"; then
-    echo "ERROR: Failed creating the temporary directory structure for sample data"
-    rm -rf -- "$tmp"
-    return 1
-  fi
-
-  # copy files to staging directory
-  for file in "$src"/*.rdf "$src"/*.owl "$src"/*.n3 "$src"/*.ttl "$src"/*.nt; do
-    if [[ -f $file ]]; then
-      cp -f -- "$file" "$tmp/$war_dir"/
-      message+="${message:+ }${file##*/}"
+    if ! cp "$VIVO_HOME/config/example.$file" "$VIVO_HOME/config/$file"; then
+      echo "ERROR: Failed copying $VIVO_HOME/config/example.$file to $VIVO_HOME/config/$file"
+      return 1
     fi
-  done
-
-  # add staged files to war
-  if jar uf "$war" -C "$tmp" "$war_dir"; then
-    echo "Successfully added the following files to $war: $message"
-  else
-    echo ""ERROR: Failed adding sample data from $url to $war""
-    rm -rf -- "$tmp"
-    return 1
   fi
-
-  rm -rf -- "$tmp"
 }
-declare -r TOMCAT_CONTEXT_PATH=${TOMCAT_CONTEXT_PATH:-ROOT}
-declare -r TOMCAT_CONTEXT_MARKER="$CATALINA_HOME/webapps/.war-deployed"
-if [[ -f "$TOMCAT_CONTEXT_MARKER" ]]; then
-  echo "Using existing TOMCAT_CONTEXT_PATH"
-  if [[ "$LOAD_SAMPLE_DATA" == true ]]; then
-    echo "Using existing data for LOAD_SAMPLE_DATA = $LOAD_SAMPLE_DATA"
-  fi
-elif [[ -n "$TOMCAT_CONTEXT_PATH" && "$TOMCAT_CONTEXT_PATH" =~ ^[[:alnum:]_.-]+$ ]]; then
-  if [[ ! -f "$CATALINA_HOME/webapps/ROOT.war" ]]; then
-    echo "ERROR: ROOT.war not found for TOMCAT_CONTEXT_PATH = $TOMCAT_CONTEXT_PATH"
-    exit 1
-  fi
 
-  if [[ "$TOMCAT_CONTEXT_PATH" != ROOT ]]; then
-    echo "Renaming ROOT.war to $TOMCAT_CONTEXT_PATH.war"
-    if ! mv -T -- "$CATALINA_HOME/webapps/ROOT.war" "$CATALINA_HOME/webapps/$TOMCAT_CONTEXT_PATH.war"; then
-      echo "ERROR: Failed renaming $CATALINA_HOME/webapps/ROOT.war to $TOMCAT_CONTEXT_PATH.war"
-      exit 1
-    fi
-  fi
-
-  if [[ "$LOAD_SAMPLE_DATA" == true ]]; then
-    echo "Starting adding sample data from $SAMPLE_DATA_REPO_URL"
-    function_load_sample_data
-  else
-    echo "Using existing data for LOAD_SAMPLE_DATA = $LOAD_SAMPLE_DATA"
-  fi
-
-  echo "Setting deployment marker $TOMCAT_CONTEXT_MARKER for TOMCAT_CONTEXT_PATH = $TOMCAT_CONTEXT_PATH"
-  if ! touch -- "$TOMCAT_CONTEXT_MARKER"; then
-    echo "ERROR: Failed creating marker $TOMCAT_CONTEXT_MARKER for TOMCAT_CONTEXT_PATH = $TOMCAT_CONTEXT_PATH"
-    exit 1
-  fi
-elif [[ -n "$TOMCAT_CONTEXT_PATH" && ! "$TOMCAT_CONTEXT_PATH" =~ ^[[:alnum:]_.-]+$ ]]; then
-  echo "ERROR: Invalid TOMCAT_CONTEXT_PATH = $TOMCAT_CONTEXT_PATH (alphanumeric _ . -)"
-  exit 1
+# copy runtime.properties if it does not exist
+if [[ ! -f "$RUNTIME_PROPERTIES" ]]; then
+  echo "Copying $VIVO_HOME/config/example.runtime.properties to runtime.properties (doesn't exist yet)"
+  ! function_copy_from_template runtime.properties && exit 1
+else
+  echo "Using existing $RUNTIME_PROPERTIES"
 fi
+
+# copy applicationSetup.n3 if it does not exist
+if [[ ! -f "$APPLICATION_SETUP" ]]; then
+  echo "Copying $VIVO_HOME/config/example.applicationSetup.n3 to applicationSetup.n3 (doesn't exist yet)"
+  ! function_copy_from_template applicationSetup.n3 && exit 1
+else
+  echo "Using existing $APPLICATION_SETUP"
+fi
+
+# copy applicationSetup.n3/runtime.properties if RECONFIGURE = true
+if [[ "$RECONFIGURE" == "true" ]]; then
+  echo "Copying $VIVO_HOME/config/example.runtime.properties to runtime.properties for RECONFIGURE = 'true'"
+  ! function_copy_from_template runtime.properties && exit 1
+  echo "Copying $VIVO_HOME/config/example.applicationSetup.n3 to applicationSetup.n3 for RECONFIGURE = 'true'"
+  ! function_copy_from_template applicationSetup.n3 && exit 1
+else
+  echo "Using existing applicationSetup.n3 and runtime.properties (RECONFIGURE: true/false)"
+fi
+
+# check requirements to set SEARCH_ENGINE_TYPE and SEARCH_ENGINE_URL
+function_check_requirements_search_engine() {
+  if [[ -n "$SEARCH_ENGINE_TYPE" && -n "$SEARCH_ENGINE_URL"
+    && "$SEARCH_ENGINE_TYPE" =~ ^(solr|elasticsearch|opensearch)$ ]]; then
+    return 0
+  fi
+
+  if [[ -z "$SEARCH_ENGINE_TYPE" || ! "$SEARCH_ENGINE_TYPE" =~ ^(solr|elasticsearch|opensearch)$ ]]; then
+    echo "ERROR: Invalid SEARCH_ENGINE_TYPE = '$SEARCH_ENGINE_TYPE' (solr/elasticsearch/opensearch)"
+  fi
+
+  if [[ -z "$SEARCH_ENGINE_URL" ]]; then
+    echo "ERROR: SEARCH_ENGINE_URL can't be empty"
+  fi
+
+  return 1
+}
 
 # update SEARCH_ENGINE_TYPE in applicationSetup.n3
 function_update_search_engine_type() {
-  local file="$VIVO_HOME/config/applicationSetup.n3"
+  local file="$APPLICATION_SETUP"
   local engine="$SEARCH_ENGINE_TYPE"
   local -a sed_args
   local -a elastic_sed_args
   local -a open_sed_args
 
-  # Set to Solr
+  echo "Configuring $file with SEARCH_ENGINE_TYPE = '$SEARCH_ENGINE_TYPE'"
+
+  # set to Solr
   sed_args=(
     -e '/^[[:blank:]]*#/!s/:elasticSearchEngine/:solrSearchEngine/g'
     -e '/^[[:blank:]]*#/!s/vitroWebapp:searchengine\.elasticsearch\.ElasticSearchEngine/vitroWebapp:searchengine\.solr\.SolrSearchEngine/g'
@@ -174,37 +135,31 @@ function_update_search_engine_type() {
   # OpenSearch
   open_sed_args=("${elastic_sed_args[@]}")
 
-  # Append the search-engine-specific conversions
+  # append the search-engine-specific conversions
   case "$engine" in
     elasticsearch) sed_args+=("${elastic_sed_args[@]}") ;;
     opensearch)    sed_args+=("${open_sed_args[@]}") ;;
   esac
 
   if ! sed -i.bak "${sed_args[@]}" "$file"; then
-    echo "ERROR: Could not update $file SEARCH_ENGINE_TYPE = $engine"
+    echo "ERROR: Failed updating $file with SEARCH_ENGINE_TYPE = '$SEARCH_ENGINE_TYPE'"
     return 1
   fi
 
-  echo "Successfully updated $file SEARCH_ENGINE_TYPE = $engine"
+  echo "Successfully updated $file SEARCH_ENGINE_TYPE = '$engine'"
 
   return 0
 }
-if [[ -n "${SEARCH_ENGINE_TYPE:-}" ]]; then
-  if [[ ! "$SEARCH_ENGINE_TYPE" =~ ^(solr|elasticsearch|opensearch)$ ]]; then
-    echo "ERROR: Invalid SEARCH_ENGINE_TYPE = $SEARCH_ENGINE_TYPE (must be solr, elasticsearch, or opensearch)"
-  else
-    echo "Configuring $VIVO_HOME/config/applicationSetup.n3 SEARCH_ENGINE_TYPE = $SEARCH_ENGINE_TYPE"
-    if ! function_update_search_engine_type; then
-      echo "ERROR: $VIVO_HOME/config/applicationSetup.n3 SEARCH_ENGINE_TYPE = $SEARCH_ENGINE_TYPE could not be updated"
-    fi
-  fi
+if [[ -n "$SEARCH_ENGINE_TYPE" || -n "$SEARCH_ENGINE_URL" ]]; then
+  ! function_check_requirements_search_engine && exit 1
+  ! function_update_search_engine_type && exit 1
 else
   echo "Using existing SEARCH_ENGINE_TYPE"
 fi
 
 # update properties in runtime.properties
 declare -A ENV_VARS_RUNTIME_PROPERTIES=(
-  [SEARCH_ENGINE_URL]=vitro.local.solr.url
+  [SEARCH_ENGINE_URL]=vitro.local.searchengine.url
   [SEARCH_ENGINE_USERNAME]=vitro.local.searchengine.username
   [SEARCH_ENGINE_PASSWORD]=vitro.local.searchengine.password
   [EMAIL_SMTP_HOST]=email.smtpHost
@@ -220,11 +175,15 @@ declare -A ENV_VARS_RUNTIME_PROPERTIES=(
   [FORCE_LOCALE]=languages.forceLocale
 )
 function_update_runtime_properties() {
-  local env_name property value
-  local property_regex value_escaped value_log
-  local -a sed_args=() 
+  local file="$RUNTIME_PROPERTIES"
+  local env_name property value value_log
+  local property_regex value_escaped property_escaped
   local -A update_list
-  
+  local -A append_list
+  local append_list_string
+  local -a sed_args
+  local match_regex
+
   # prepare property value pairs
   for env_name in "${!ENV_VARS_RUNTIME_PROPERTIES[@]}"; do
     property=${ENV_VARS_RUNTIME_PROPERTIES["$env_name"]}
@@ -234,34 +193,31 @@ function_update_runtime_properties() {
 
     if [[ -z "$value" ]]; then
       echo "Using existing $env_name: $property"
-    elif [[ "$env_name" == "LANGUAGE_FILTER_ENABLED" || "$value" = "FORCE_LOCALE" ]]; then
-      if [[ "$value" = "true" || "$value" == "false" ]]; then
-        echo "Setting $env_name in runtime.properties $property = $value_log"
-        update_list["$property"]="$value"
-      else
-        echo "ERROR: Invalid $env_name = $value_log ($env_name: true/false)"
+      continue
+    elif [[ $value == *$'\n'* ]]; then
+      echo "ERROR: Newlines not allowed, using existing $env_name: $property"
+      continue
+    elif [[ "$env_name" == "LANGUAGE_FILTER_ENABLED" ]]; then
+      if [[ "$value" != "true" && "$value" != "false" ]]; then
+        echo "ERROR: Invalid $env_name: $property = '$value_log' ($env_name: true/false)"
+        continue
       fi
     elif [[ "$env_name" == SEARCH_ENGINE_URL ]]; then
-      search_engine_url_property="vitro.local.solr.url"
-      if [[ "$SEARCH_ENGINE_TYPE" == "elasticsearch" || "$SEARCH_ENGINE_TYPE" == "opensearch" ]]; then
-        search_engine_url_property="vitro.local.searchengine.url"
-      fi
-      echo "Setting $env_name in runtime.properties $search_engine_url_property = $value_log"
-      update_list["$search_engine_url_property"]="$value"
-    else
-      echo "Setting runtime.properties $property = $value_log"
-      update_list["$property"]="$value"
+      ! function_check_requirements_search_engine && return 1
+      [[ "$SEARCH_ENGINE_TYPE" == "solr" ]] && property="vitro.local.solr.url"
     fi
+    echo "Added to update queue: $env_name: $property = '$value_log'"
+    update_list["$property"]="$value"
   done
 
   # prepare sed replacements
   for property in "${!update_list[@]}"; do
     value="${update_list[$property]}"
 
-    # Skip if value is empty
+    # skip if value is empty
     [ -z "$value" ] && continue
 
-    # Escape the property for use as a regular expression.
+    # escape property ( \ . [ ] * ^ $ | )
     property_regex=${property//\\/\\\\}
     property_regex=${property_regex//./\\.}
     property_regex=${property_regex//\[/\\[}
@@ -269,33 +225,171 @@ function_update_runtime_properties() {
     property_regex=${property_regex//\*/\\*}
     property_regex=${property_regex//\^/\\^}
     property_regex=${property_regex//\$/\\$}
+    property_regex=${property_regex//|/\\|}
 
-    # Escape replacement characters for sed's | delimiter.
+    # escape property for replacement ( \ & | )
+    property_escaped=${property//\\/\\\\}
+    property_escaped=${property_escaped//&/\\&}
+    property_escaped=${property_escaped//|/\\|}
+
+    # escape value for replacement ( \ & | )
     value_escaped=${value//\\/\\\\}
     value_escaped=${value_escaped//&/\\&}
     value_escaped=${value_escaped//|/\\|}
 
-    # Match optional whitespace and comment markers before the property.
-    sed_args+=(
-      -e "s|^([[:space:]]*)[#[:space:]]*${property_regex}[[:space:]]*=[[:space:]]*.*$|\1${property} = ${value_escaped}|"
-    )
+    # check if property exists in file > update or add
+    match_regex="^[#[:blank:]]*${property_regex}[[:blank:]]*=[[:blank:]]*.*\$"
+    if grep -q "$match_regex" "$file"; then
+      sed_args+=(-e "s|${match_regex}|${property_escaped} = ${value_escaped}|" )
+    else
+      append_list["$property"]="$value"
+    fi
   done
 
-  # Return if nothing to update
-  if ((${#sed_args[@]} == 0)); then
-    return 0
+  # return if nothing to update
+  [[ ${#sed_args[@]} == 0 && ${#append_list[@]} == 0 ]] && return 0
+
+  # make backup of file
+  cp "$file" "$file.bak" || return 1
+
+  # update existing properties in file
+  if [[ ${#sed_args[@]} != 0 ]]; then
+    if ! sed -i "${sed_args[@]}" "$file"; then
+      echo "ERROR: Failed to update existing properties in $file"
+      return 1
+    fi
   fi
 
-  # Do the actual update to of the file
-  if ! sed -E -i.bak "${sed_args[@]}" "$VIVO_HOME/config/runtime.properties"; then
-    echo "ERROR: Failed to update $VIVO_HOME/config/runtime.properties"
-    return 1
+  # append new properties in file
+  if [[ ${#append_list[@]} != 0 ]]; then
+    for property in "${!append_list[@]}"; do
+      append_list_string+=$'\n'"$property = ${append_list[$property]}"
+    done
+    if ! printf '%s\n' "$append_list_string" >> "$file"; then
+      echo "ERROR: Failed to append new properties to $file"
+      return 1
+    fi
   fi
 
-  echo "Successfully updated $VIVO_HOME/config/runtime.properties"
+  echo "Successfully updated properties in $file"
 
   return 0
 }
-function_update_runtime_properties
+! function_update_runtime_properties && exit 1
 
-catalina.sh run
+# if LOAD_SAMPLE_DATA = true download sample data and add to WAR file
+function_check_requirements_sample_data(){
+    if [[ -n "$SAMPLE_DATA_REPO_URL" && -n $SAMPLE_DATA_BRANCH ]]; then
+      return 0
+    fi
+
+    if [[ -z "$SAMPLE_DATA_REPO_URL" ]]; then
+      echo "ERROR: SAMPLE_DATA_REPO_URL can't be empty with LOAD_SAMPLE_DATA"
+    fi
+
+    if [[ -z "$SAMPLE_DATA_BRANCH" ]]; then
+      echo "ERROR: SAMPLE_DATA_BRANCH can't be empty with LOAD_SAMPLE_DATA"
+    fi
+
+    return 1
+}
+function_load_sample_data() {
+  local url="$SAMPLE_DATA_REPO_URL"
+  local branch="$SAMPLE_DATA_BRANCH"
+  local sample_dir="${SAMPLE_DATA_DIRECTORY:-./}"
+  local repo_clone_dir="vivo-sample-data"
+  local src="$repo_clone_dir/$sample_dir"
+  local war="$CATALINA_HOME/webapps/ROOT.war"
+  local war_dir="WEB-INF/resources/home-files/rdf/abox/filegraph"
+  local tmp file message
+
+  cleanup_dirs(){
+    [[ -d "$repo_clone_dir" ]] && rm -rf -- "$repo_clone_dir"
+    [[ -d "$tmp" ]] && rm -rf -- "$tmp"
+  }
+
+  # clone git repository
+  cleanup_dirs
+  if ! git clone --branch "$branch" --single-branch "$url" "$repo_clone_dir"; then
+    echo "ERROR: Failed cloning repository $url"
+    cleanup_dirs
+    return 1
+  fi
+
+  # create temporary directories
+  if ! tmp=$(mktemp -d); then
+    echo "ERROR: Failed creating a temporary directory for sample data"
+    return 1
+  fi
+  if ! mkdir -p -- "$tmp/$war_dir"; then
+    echo "ERROR: Failed creating the temporary directory structure for sample data"
+    cleanup_dirs
+    return 1
+  fi
+
+  # copy files to staging directory
+  for file in "$src"/*.rdf "$src"/*.owl "$src"/*.n3 "$src"/*.ttl "$src"/*.nt; do
+    if [[ -f $file ]]; then
+      cp -f -- "$file" "$tmp/$war_dir"/  || { cleanup_dirs; return 1; }
+      message+="${message:+ }${file##*/}"
+    fi
+  done
+  if [[ -z "$message" ]]; then
+    echo "ERROR: Sample repository directory is empty, nothing to add to $war"
+    cleanup_dirs
+    return 1
+  fi
+
+  # add staged files to war
+  if jar uf "$war" -C "$tmp" "$war_dir"; then
+    echo "Successfully added sample data files to $war: $message"
+  else
+    echo "ERROR: Failed adding sample data files to $war: $message"
+    cleanup_dirs
+    return 1
+  fi
+
+  cleanup_dirs
+  return 0
+}
+if [[ "$LOAD_SAMPLE_DATA" == "true" && ! -f "$TOMCAT_CONTEXT_MARKER" ]]; then
+  if ! function_check_requirements_sample_data; then
+    exit 1
+  else
+    echo "Starting adding sample data from $SAMPLE_DATA_REPO_URL"
+    if ! function_load_sample_data; then
+      echo "ERROR: Failed loading sample data"
+      exit 1
+    fi
+  fi
+else
+  echo "Using existing data (LOAD_SAMPLE_DATA: true/false)"
+fi
+
+# deploy TOMCAT_CONTEXT_PATH and set TOMCAT_CONTEXT_MARKER after deployment
+if [[ -f "$TOMCAT_CONTEXT_MARKER" ]]; then
+  echo "Using existing TOMCAT_CONTEXT_PATH (NOTE: changing TOMCAT_CONTEXT_PATH requires a new container)"
+else
+  if [[ ! "$TOMCAT_CONTEXT_PATH" =~ ^[[:alnum:]_.-]+$ ]]; then
+    echo "ERROR: Invalid TOMCAT_CONTEXT_PATH = '$TOMCAT_CONTEXT_PATH' (TOMCAT_CONTEXT_PATH: alnum _ . -)"
+    exit 1
+  fi
+  if [[ "$TOMCAT_CONTEXT_PATH" != ROOT ]]; then
+    echo "Renaming $CATALINA_HOME/webapps/ROOT.war to $TOMCAT_CONTEXT_PATH.war"
+    if ! mv -T -- "$CATALINA_HOME/webapps/ROOT.war" "$CATALINA_HOME/webapps/$TOMCAT_CONTEXT_PATH.war"; then
+      echo "ERROR: Failed renaming ROOT.war to $TOMCAT_CONTEXT_PATH.war"
+      exit 1
+    fi
+  fi
+  echo "Setting deployment marker $TOMCAT_CONTEXT_MARKER for TOMCAT_CONTEXT_PATH = '$TOMCAT_CONTEXT_PATH'"
+  if ! touch -- "$TOMCAT_CONTEXT_MARKER"; then
+    echo "ERROR: Failed creating marker $TOMCAT_CONTEXT_MARKER"
+    if [[ "$TOMCAT_CONTEXT_PATH" != ROOT ]]; then
+      mv -T -- "$CATALINA_HOME/webapps/$TOMCAT_CONTEXT_PATH.war" "$CATALINA_HOME/webapps/ROOT.war"
+    fi
+    exit 1
+  fi
+fi
+
+# start tomcat in another process
+exec catalina.sh run
