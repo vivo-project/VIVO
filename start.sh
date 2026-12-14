@@ -30,10 +30,11 @@ if [[ ! -d "$CATALINA_HOME" ]]; then
 fi
 
 # allow easier reset home with `docker run -e RESET_HOME=true`
+# WARNING: setting this from .env will clean VIVO_HOME on every container start
 if [[ "$RESET_HOME" == "true" ]]; then
   echo "Clearing $VIVO_HOME RESET_HOME = '$RESET_HOME'"
   if ! find "$VIVO_HOME" -mindepth 1 -delete; then
-    echo "ERROR: Clearing $VIVO_HOME failed (RESET_HOME = true/false)"
+    echo "ERROR: Clearing $VIVO_HOME failed (RESET_HOME: true/false)"
     exit 1
   fi
 else
