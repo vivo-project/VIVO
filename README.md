@@ -114,7 +114,7 @@ VIVO docker container is available at [vivoweb/vivo](https://hub.docker.com/repo
 - create a directory where your persistent directories `vivo-cores` and `vivo-home`) will reside
 - copy `docker-compose.yml` to this directory
 - copy `.env`  to this directory and change values in `.env` as needed
-- run `docker compose up -d`; this will:
+- run `VIVO_DOCKER_TAG=latest docker compose up -d`; this will:
   - pull the images from Docker Hub
   - create the containers `vivo` and `vivo-solr`
   - create the directory `vivo-home` and mount to `/usr/local/vivo/home` in container `vivo`
