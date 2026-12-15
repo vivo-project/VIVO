@@ -6,7 +6,7 @@ set -e
 if [[ "$VERBOSE" == "yes" ]]; then
   set -x
 else
-  echo "Using VERBOSE = no (VERBOSE: yes/no)"
+  echo "Using VERBOSE = no (yes/no)"
 fi
 
 # variables
@@ -30,15 +30,15 @@ if [[ ! -d "$CATALINA_HOME" ]]; then
 fi
 
 # allow easier reset home with `docker run -e RESET_HOME=true`
-# WARNING: setting this from .env will clean VIVO_HOME on every container start
+# WARNING: setting will clean VIVO_HOME on every container start
 if [[ "$RESET_HOME" == "true" ]]; then
   echo "Clearing $VIVO_HOME RESET_HOME = '$RESET_HOME'"
   if ! find "$VIVO_HOME" -mindepth 1 -delete; then
-    echo "ERROR: Clearing $VIVO_HOME failed (RESET_HOME: true/false)"
+    echo "ERROR: Clearing $VIVO_HOME failed RESET_HOME = '$RESET_HOME' (true/false)"
     exit 1
   fi
 else
-  echo "Using existing $VIVO_HOME (RESET_HOME: true/false)"
+  echo "Using existing $VIVO_HOME: RESET_HOME = '$RESET_HOME' (true/false)"
 fi
 
 # copy home config if not exists
@@ -85,12 +85,12 @@ fi
 
 # copy applicationSetup.n3/runtime.properties if RECONFIGURE = true
 if [[ "$RECONFIGURE" == "true" ]]; then
-  echo "Copying $VIVO_HOME/config/example.runtime.properties to runtime.properties for RECONFIGURE = 'true'"
+  echo "Copying example.runtime.properties to runtime.properties RECONFIGURE = 'true' (true/false)"
   ! function_copy_from_template runtime.properties && exit 1
-  echo "Copying $VIVO_HOME/config/example.applicationSetup.n3 to applicationSetup.n3 for RECONFIGURE = 'true'"
+  echo "Copying example.applicationSetup.n3 to applicationSetup.n3 for RECONFIGURE = 'true' (true/false)"
   ! function_copy_from_template applicationSetup.n3 && exit 1
 else
-  echo "Using existing applicationSetup.n3 and runtime.properties (RECONFIGURE: true/false)"
+  echo "Using existing applicationSetup.n3 and runtime.properties RECONFIGURE = '$RECONFIGURE' (true/false)"
 fi
 
 # check requirements to set SEARCH_ENGINE_TYPE and SEARCH_ENGINE_URL
@@ -119,7 +119,7 @@ function_update_search_engine_type() {
   local -a elastic_sed_args
   local -a open_sed_args
 
-  echo "Configuring $file with SEARCH_ENGINE_TYPE = '$SEARCH_ENGINE_TYPE'"
+  echo "Configuring applicationSetup.n3 with SEARCH_ENGINE_TYPE = '$SEARCH_ENGINE_TYPE'"
 
   # set to Solr
   sed_args=(
@@ -180,9 +180,9 @@ function_update_runtime_properties() {
   local env_name property value value_log
   local property_regex value_escaped property_escaped
   local -A update_list
-  local -A append_list
-  local append_list_string
-  local -a sed_args
+  local -a update_args
+  local -A append_args
+  local append_args_string
   local match_regex
 
   # prepare property value pairs
@@ -241,38 +241,38 @@ function_update_runtime_properties() {
     # check if property exists in file > update or add
     match_regex="^[#[:blank:]]*${property_regex}[[:blank:]]*=[[:blank:]]*.*\$"
     if grep -q "$match_regex" "$file"; then
-      sed_args+=(-e "s|${match_regex}|${property_escaped} = ${value_escaped}|" )
+      update_args+=(-e "s|${match_regex}|${property_escaped} = ${value_escaped}|" )
     else
-      append_list["$property"]="$value"
+      append_args["$property"]="$value"
     fi
   done
 
   # return if nothing to update
-  [[ ${#sed_args[@]} == 0 && ${#append_list[@]} == 0 ]] && return 0
+  [[ ${#update_args[@]} == 0 && ${#append_args[@]} == 0 ]] && return 0
 
   # make backup of file
   cp "$file" "$file.bak" || return 1
 
   # update existing properties in file
-  if [[ ${#sed_args[@]} != 0 ]]; then
-    if ! sed -i "${sed_args[@]}" "$file"; then
+  if [[ ${#update_args[@]} != 0 ]]; then
+    if ! sed -i "${update_args[@]}" "$file"; then
       echo "ERROR: Failed to update existing properties in $file"
       return 1
     fi
   fi
 
   # append new properties in file
-  if [[ ${#append_list[@]} != 0 ]]; then
-    for property in "${!append_list[@]}"; do
-      append_list_string+=$'\n'"$property = ${append_list[$property]}"
+  if [[ ${#append_args[@]} != 0 ]]; then
+    for property in "${!append_args[@]}"; do
+      append_args_string+=$'\n'"$property = ${append_args[$property]}"
     done
-    if ! printf '%s\n' "$append_list_string" >> "$file"; then
+    if ! printf '%s\n' "$append_args_string" >> "$file"; then
       echo "ERROR: Failed to append new properties to $file"
       return 1
     fi
   fi
 
-  echo "Successfully updated properties in $file"
+  echo "Successfully updated properties in runtime.properties: $(IFS=,; echo "${!update_list[*]}")"
 
   return 0
 }
@@ -364,7 +364,7 @@ if [[ "$LOAD_SAMPLE_DATA" == "true" && ! -f "$TOMCAT_CONTEXT_MARKER" ]]; then
     fi
   fi
 else
-  echo "Using existing data (LOAD_SAMPLE_DATA: true/false)"
+  echo "Using existing data LOAD_SAMPLE_DATA = '$LOAD_SAMPLE_DATA' (true/false)"
 fi
 
 # deploy TOMCAT_CONTEXT_PATH and set TOMCAT_CONTEXT_MARKER after deployment

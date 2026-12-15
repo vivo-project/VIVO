@@ -23,13 +23,11 @@ https://wiki.lyrasis.org/display/VIVODOC/All+Documentation
 
 When you select the wiki pages for technical documentation for the release you would like to install at https://wiki.lyrasis.org/display/VIVODOC/All+Documentation, please open the Installing VIVO section and follow the instructions. 
 
-### Docker
+## Docker
 
 VIVO docker container is available at [vivoweb/vivo](https://hub.docker.com/repository/docker/vivoweb/vivo) with accompanying [vivoweb/vivo-solr](https://hub.docker.com/repository/docker/vivoweb/vivo-solr). These can be used independently or with docker-compose.
 
-### Docker Compose
-
-Docker Compose variable substitution:
+### Variables
 
 | Variable                  | Description                                                                                                                                                                    | Default                                         | 
 |---------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -74,25 +72,54 @@ Docker Compose variable substitution:
 | RECONFIGURE               | Whether to update runtime properties and application setup.                                                                                                                    | false                                           |
 | VIVO_DOCKER_TAG           | Determines which image is pulled from https://hub.docker.com/r/vivoweb/vivo. (development, latest, vivo-1.15.0, etc.)                                                          | latest                                          |
 
-### Docker image tag vs branch
+### Branch and release tag vs Docker tag
+| Branch / Release | Docker tag |
+| ---------------- | ----------- |
+| `main` | `development` |
+| `vivo-1.16.1` | `latest` |
+| `vivo-1.1*` | `vivo-1.1*` |
 
-| Branch | Docker tag |
-| ---------- | ---------- |
-| main | development |
-| rel-1.16-maint | latest |
-| rel-1.*-maint | vivo-1.15.0, vivo-1.14.0, etc. |
-| rel-1.*.*-maint | vivo-1.15.3, vivo-1.14.3, etc. |
-
-### Docker Image
-
-Pull and create `vivo` and `vivo-solr` containers with docker-compose.yml:
+### Deploy with Dockerfile
 - create a directory where your persistent directories `vivo-cores` and `vivo-home`) will reside
-- copy the files `docker-compose.yml` and `.env` from https://github.com/vivo-project/VIVO to this directory
-- change variable values in `.env` as needed
-- run `docker compose up -d`, which will do the following:
-    - pull the images and create the containers `vivo` and `vivo-solr`
-    - directory `vivo-home` is created and mounted to `/usr/local/vivo/home` in container `vivo`
-    - directory `vivo-cores` is created and mounted to `/var/solr` in container `vivo-solr`
+- copy `Dockerfile` to this directory
+- open a terminal in this directory
+- build image by running `docker build --build-arg SRC_TAG=<source-tag> -t vivoweb/vivo:local .`
+  - source-tag: this is the branch or tag on github, e.g. main (branch), vivo-1.16.1 (release tag)
+  - this will create the image `vivoweb/vivo:local`
+- pull vivo-solr from Docker Hub by running `docker pull vivoweb/vivo-solr:latest`
+- list images by running `docker image ls`
+- create containers by running the commands below
+  ```bash
+  # create docker network vivoweb
+  docker network create vivoweb
+     
+  # create vivo-solr container
+  docker run -d --name vivo-solr \
+    -p 8983:8983 \
+    --network vivoweb \
+    --mount type=bind,source="$(pwd)/solr-cores",target=/var/solr \
+    vivoweb/vivo-solr:latest
+      
+  # create vivo container
+  docker run -d --name vivo \
+    -p 8080:8080 \
+    -e SEARCH_ENGINE_TYPE=solr \
+    -e SEARCH_ENGINE_URL=http://vivo-solr:8983/solr/vivocore \
+    --network vivoweb \
+    --mount type=bind,source="$(pwd)/vivo-home",target=/usr/local/vivo/home \
+    vivoweb/vivo:local
+  ```
+
+### Deploy with docker-compose.yml
+- create a directory where your persistent directories `vivo-cores` and `vivo-home`) will reside
+- copy `docker-compose.yml` to this directory
+- copy `.env`  to this directory and change values in `.env` as needed
+- run `docker compose up -d`; this will:
+  - pull the images from Docker Hub
+  - create the containers `vivo` and `vivo-solr`
+  - create the directory `vivo-home` and mount to `/usr/local/vivo/home` in container `vivo`
+  - create the directory `vivo-cores` and mounted to `/var/solr` in container `vivo-solr`
+  - start the containers `vivo-solr` and `vivo`
 
 ## Community
 There are several ways to contact and join the VIVO community. All of them are listed at [https://vivoweb.org/contact/](https://vivoweb.org/contact/).

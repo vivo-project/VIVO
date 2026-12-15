@@ -4,16 +4,16 @@ services:
     container_name: vivo-solr
     image: vivoweb/vivo-solr:latest
     environment:
-      - RESET_CORE=${SOLR_RESET_CORE}
-      - VERBOSE=${SOLR_VERBOSE}
+      - RESET_CORE=${SOLR_RESET_CORE:-false}
+      - VERBOSE=${SOLR_VERBOSE:-no}
     ports:
-      - ${SOLR_HOST_PORT}:${SOLR_CONTAINER_PORT}
+      - ${SOLR_HOST_PORT:-8983}:${SOLR_CONTAINER_PORT:-8983}
     volumes:
-      - ${SOLR_CORES}:/var/solr
+      - ${SOLR_CORES:-./vivo-cores}:/var/solr
     networks:
       - vivoweb
     healthcheck:
-      test: [ "CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:${SOLR_CONTAINER_PORT}/solr/vivocore/admin/ping || exit 1" ]
+      test: [ "CMD-SHELL", "wget --no-verbose --tries=1 --spider http://vivo-solr:${SOLR_CONTAINER_PORT:-8983}/solr/vivocore/admin/ping || exit 1" ]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -26,19 +26,39 @@ services:
       context: ./
       dockerfile: Dockerfile
       args:
-        - TDB_FILE_MODE=${VIVO_TDB_FILE_MODE}
-        - VIVO_HOME=${VIVO_CONTAINER_VIVO_HOME}
-    env_file:
-      - .env
+        - TDB_FILE_MODE=${VIVO_TDB_FILE_MODE:-direct}
+        - VIVO_HOME=${VIVO_CONTAINER_VIVO_HOME:-/usr/local/vivo/home}
+        - SRC_TAG=${SRC_TAG:-main}
+        - JAVA_OPTS=${JAVA_OPTS:-"-Xmx2g"}
     environment:
-      - RESET_HOME=${VIVO_RESET_HOME}
-      - VERBOSE=${VIVO_VERBOSE}
-      - SEARCH_ENGINE_TYPE=${SEARCH_ENGINE_TYPE}
-      - SEARCH_ENGINE_URL=${SEARCH_ENGINE_URL}
+      - DEFAULT_NAMESPACE=${DEFAULT_NAMESPACE:-}
+      - EMAIL_PASSWORD=${EMAIL_PASSWORD:-}
+      - EMAIL_PORT=${EMAIL_PORT:-}
+      - EMAIL_REPLY_TO=${EMAIL_REPLY_TO:-}
+      - EMAIL_SMTP_HOST=${EMAIL_SMTP_HOST:-}
+      - EMAIL_USERNAME=${EMAIL_USERNAME:-}
+      - FORCE_LOCALE=${FORCE_LOCALE:-}
+      - LANGUAGE_FILTER_ENABLED=${LANGUAGE_FILTER_ENABLED:-}
+      - RECONFIGURE=${RECONFIGURE:-}
+      - ROOT_USER_ADDRESS=${ROOT_USER_ADDRESS:-}
+      - SAMPLE_DATA_BRANCH=${SAMPLE_DATA_BRANCH:-main}
+      - SAMPLE_DATA_DIRECTORY=${SAMPLE_DATA_DIRECTORY:-openvivo}
+      - LOAD_SAMPLE_DATA=${LOAD_SAMPLE_DATA:-false}
+      - SAMPLE_DATA_REPO_URL=${SAMPLE_DATA_REPO_URL:-https://github.com/vivo-project/sample-data.git}
+      - SEARCH_ENGINE_PASSWORD=${SEARCH_ENGINE_PASSWORD:-}
+      - SEARCH_ENGINE_TYPE=${SEARCH_ENGINE_TYPE:-solr}
+      - SEARCH_ENGINE_URL=${SEARCH_ENGINE_URL:-http://vivo-solr:8983/solr/vivocore}
+      - SEARCH_ENGINE_USERNAME=${SEARCH_ENGINE_USERNAME:-}
+      - SELECTABLE_LOCALES=${SELECTABLE_LOCALES:-}
+      - SELF_ID_MATCHING_PROPERTY=${SELF_ID_MATCHING_PROPERTY:-}
+      - TOMCAT_CONTEXT_PATH=${TOMCAT_CONTEXT_PATH:-}
+      - VIVO_HOME=${VIVO_CONTAINER_VIVO_HOME:-}
+      - RESET_HOME=${VIVO_RESET_HOME:-false}
+      - VERBOSE=${VIVO_VERBOSE:-no}
     ports:
-      - ${VIVO_HOST_PORT}:${VIVO_CONTAINER_PORT}
+      - ${VIVO_HOST_PORT:-8080}:${VIVO_CONTAINER_PORT:-8080}
     volumes:
-      - ${VIVO_HOST_VIVO_HOME}:${VIVO_CONTAINER_VIVO_HOME}
+      - ${VIVO_HOST_VIVO_HOME:-./vivo-home}:${VIVO_CONTAINER_VIVO_HOME:-/usr/local/vivo/home}
     networks:
       - vivoweb
     depends_on:

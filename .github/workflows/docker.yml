@@ -4,41 +4,16 @@ on:
   push:
     branches:
       - main
-      - rel-*-maint
+    tags:
+      - vivo-1.1*
   workflow_dispatch:
 
 jobs:
   docker:
     runs-on: ubuntu-latest
 
-    env:
-      MAVEN_OPTS: -Xmx1024M
-      LATEST_RELEASE_BRANCH: ${{ vars.LATEST_RELEASE_BRANCH || 'rel-1.16-maint' }}
-
     steps:
       - uses: actions/checkout@v2
-
-      - name: Clone Vitro
-        run: git clone --branch "${GITHUB_REF_NAME}" --single-branch https://github.com/vivo-project/Vitro.git ../Vitro
-
-      - name: Maven Cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.m2/repository
-          key: ${{ runner.os }}-cache-m2-${{ hashFiles('**/pom.xml') }}
-          restore-keys: ${{ runner.os }}-cache-m2-
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: 11
-
-      - name: Maven Build
-        run: mvn clean install -Dvivo-dir=/usr/local/vivo/home -Dapp-name=vivo -Ddefault-theme=wilma
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v1
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v1
@@ -49,26 +24,27 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Determine Docker tag
+      - name: Determine Docker tag and release type
         shell: bash
         run: |
           if [[ "${GITHUB_REF_NAME}" == "main" ]]; then
+            SRC_TAG="main"
             DOCKER_TAG="development"
-          elif [[ "${GITHUB_REF_NAME}" == "${LATEST_RELEASE_BRANCH}" ]]; then
-            DOCKER_TAG="latest"
-          elif [[ "${GITHUB_REF_NAME}" =~ ^rel-([0-9]+\.[0-9]+\.[0-9]+)-maint$ ]]; then
-            DOCKER_TAG="vivo-${BASH_REMATCH[1]}"
-          elif [[ "${GITHUB_REF_NAME}" =~ ^rel-([0-9]+\.[0-9]+)-maint$ ]]; then
-            DOCKER_TAG="vivo-${BASH_REMATCH[1]}.0"
           else
-            DOCKER_TAG="$(printf '%s' "${GITHUB_REF_NAME}" | sed -E 's/[^a-zA-Z0-9_.-]/-/g; s/^[.-]+//')"
-            DOCKER_TAG="${DOCKER_TAG:0:128}"
-            if [[ -z "$DOCKER_TAG" ]]; then
-              DOCKER_TAG="sha-${GITHUB_SHA:0:7}"
+            # Get the highest version tag
+            LATEST_TAG=$(git ls-remote --tags --refs https://github.com/vivo-project/VIVO.git 'vivo-*' \
+            | sed 's#.*refs/tags/##' \
+            | grep -E '^vivo-[0-9]+\.[0-9]+\.[0-9]+$' \
+            | sort -V | tail -1)
+
+            SRC_TAG="${GITHUB_REF_NAME}"
+            DOCKER_TAG="${GITHUB_REF_NAME}"
+            if [[ "${GITHUB_REF_NAME}" == "${LATEST_TAG}" ]]; then
+              DOCKER_TAG="latest"
             fi
           fi
-          echo "DOCKER_TAG=$DOCKER_TAG" >> "$GITHUB_ENV"
-          echo "Docker tag: $DOCKER_TAG"
+          echo "SRC_TAG=${SRC_TAG}" >> "$GITHUB_ENV"
+          echo "DOCKER_TAG=${DOCKER_TAG}" >> "$GITHUB_ENV"
 
       - name: Build and push
         id: docker_build
@@ -76,9 +52,11 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
-          platforms: linux/amd64,linux/arm64
+          platforms: linux/amd64
           push: true
           tags: vivoweb/vivo:${{ env.DOCKER_TAG }}
+          build-args: |
+            SRC_TAG=${{ env.SRC_TAG }}
 
       - name: Image digest
         run: echo "${{ steps.docker_build.outputs.digest }}"
