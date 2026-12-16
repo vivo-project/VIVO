@@ -106,7 +106,7 @@
 
 <div id="showAddForm">
 
-    <input type="submit" value="${i18n().add_concept}" id="showAddFormButton" name="showAddFormButton">  ${i18n().or}
+    <input type="submit" value="${i18n().add_concept}" aria-label="${i18n().add_concept}" id="showAddFormButton" name="showAddFormButton">  ${i18n().or}
     <a class="cancel" href="${cancelUrl}&url=/individual" title="${i18n().return_to_profile}">${i18n().return_to_profile}</a>
 </div>
     <form id="addConceptForm" class="customForm" method="POST" action="${submitUrl}">
@@ -119,7 +119,7 @@
     </#list>
     <p class="inline-search">
         <input type="text" id="searchTerm" aria-label="${i18n().search_service_btn}" class="acSelector" size="35" />
-        <input type="button" class="submit concept-search" id="searchButton" name="searchButton" value="${i18n().search_service_btn}"/>&nbsp;
+        <input type="button" class="submit concept-search" id="searchButton" name="searchButton" value="${i18n().search_service_btn}" aria-label="${i18n().search_service_btn}"/>&nbsp;
     </p><span id="createOwnOne"> ${i18n().or} &nbsp;<a href="${userDefinedConceptUrl}" title="${i18n().create_own_concept}">${i18n().create_own_concept}</a></span>
     <input type="hidden" id="conceptNode" name="conceptNode" value=""/> <!-- Field value populated by JavaScript -->
     <input type="hidden" id="conceptLabel" name="conceptLabel" value="" />  <!-- Field value populated by JavaScript -->

@@ -39,7 +39,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
 
 		<p class="submit">
 				<input type="hidden" name = "editKey" value="${editKey}"/>
-				<input type="submit" id="submit" value="${i18n().create_concept}"/><span class="or"> ${i18n().or} </span><a class="cancel" href="${cancelUrl}">${i18n().return_to_manage_concepts}</a>
+				<input type="submit" id="submit" value="${i18n().create_concept}" aria-label="${i18n().create_concept}"/><span class="or"> ${i18n().or} </span><a class="cancel" href="${cancelUrl}">${i18n().return_to_manage_concepts}</a>
 		</p>
 
 		<p id="requiredLegend" class="requiredHint">* ${i18n().required_fields}</p>

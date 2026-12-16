@@ -75,7 +75,7 @@
 
     <p class="submit">
         <input type="hidden" name = "editKey" value="${editKey}"/>
-        <input type="submit" id="submit" value="${i18n().create_capitalized}"/>
+        <input type="submit" id="submit" value="${i18n().create_capitalized}" aria-label="${i18n().create_capitalized}"/>
         <span class="or"> ${i18n().or} </span><a class="cancel" href="${urls.base}/siteAdmin" title="${i18n().cancel_title}">${i18n().cancel_link}</a>
     </p>
 

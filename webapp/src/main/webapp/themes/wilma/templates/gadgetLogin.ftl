@@ -46,7 +46,7 @@ th {
                 <th>
                 </th>
                 <td>
-                    <input type="submit" value="Submit" />
+                    <input type="submit" value="Submit" aria-label="Submit" />
                 </td>
             </tr>
         </table>
