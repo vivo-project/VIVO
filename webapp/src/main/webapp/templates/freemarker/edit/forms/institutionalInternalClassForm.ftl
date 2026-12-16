@@ -54,12 +54,12 @@ edu.cornell.mannlib.vitro.webapp.edit.n3editing.configuration.generators.Institu
             <h3>${i18n().create_new_class}</h3>
 
             <label for="localClassName">${i18n().name_capitalized}<span class="requiredHint"> *</span></label>
-            <input type="text" id="localClassName" name="localClassName" value="" role="input" />
+            <input type="text" id="localClassName" name="localClassName" value="" />
             <p class="note">${i18n().use_capitals_each_word}</p>
 
             <#--If more than one local namespace, generate select-->
             <#if multipleLocalNamespaces = true>
-                <label for="existingLocalNamespace">${i18n().local_namespace}<span class="requiredHint"> *</span></label>
+                <label for="existingLocalNamespaces">${i18n().local_namespace}<span class="requiredHint"> *</span></label>
 
                 <select id="existingLocalNamespaces" name="existingLocalNamespaces" role="combobox">
                     <#assign namespaceUris = existingLocalNamespaces?keys />
@@ -79,7 +79,7 @@ edu.cornell.mannlib.vitro.webapp.edit.n3editing.configuration.generators.Institu
 
         <#--only show submit and cancel if ontologies exist-->
         <#if ontologiesExist = true>
-            <input type="submit" name="submit-internalClass" value="${submitAction}" class="submit" /> ${i18n().or} <a class="cancel" href="${cancelUrl}" title="${i18n().cancel_title}">${i18n().cancel_link}</a>
+            <input type="submit" name="submit-internalClass" value="${submitAction}" aria-label="${submitAction}" class="submit" /> ${i18n().or} <a class="cancel" href="${cancelUrl}" title="${i18n().cancel_title}">${i18n().cancel_link}</a>
         </#if>
     </form>
 </section>

@@ -4,7 +4,7 @@
         <div class="claim-for">
             <h3>${i18n().create_and_link_claim_for(personLabel)}</h3>
             <#if personThumbUrl??>
-                <img src="${urls.base}${personThumbUrl}" />
+                <img src="${urls.base}${personThumbUrl}" alt="${i18n().photo}" />
             </#if>
         </div>
     </#if>
@@ -103,7 +103,7 @@
     </#if>
     <div class="buttons">
         <input type="hidden" name="action" value="confirmID" />
-        <input type="submit" value="${i18n().create_and_link_submit_confirm}" class="submit" />
+        <input type="submit" value="${i18n().create_and_link_submit_confirm}" aria-label="${i18n().create_and_link_submit_confirm}" class="submit" />
         <#if remainderCount??>
             <span class="remainder">${i18n().create_and_link_remaining(remainderCount)}</span>
         </#if>

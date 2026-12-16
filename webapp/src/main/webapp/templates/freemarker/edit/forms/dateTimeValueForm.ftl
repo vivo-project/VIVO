@@ -44,7 +44,7 @@
 
     <p class="submit">
         <input type="hidden" name="editKey" value="${editKey}" />
-        <input type="submit" id="submit" value="${submitButtonText}" role="button" />
+        <input type="submit" id="submit" value="${submitButtonText}" aria-label="${submitButtonText}" role="button" />
 
         <span class="or"> ${i18n().or} </span>
 

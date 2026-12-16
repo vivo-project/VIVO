@@ -58,7 +58,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
         <#assign orgLabelValue = orgLabelDisplayValue />
     </#if>
     <section id="error-alert" role="alert">
-        <img src="${urls.images}/iconAlert.png" width="24" height="24" alert="${i18n().error_alert_icon}" />
+        <img src="${urls.images}/iconAlert.png" width="24" height="24" alt="${i18n().error_alert_icon}" />
         <p>
         <#--below shows examples of both printing out all error messages and checking the error message for a specific field-->
         <#--Checking if Org Type field is empty-->
@@ -77,11 +77,11 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
 
 <section id="addEditorshipToPerson" role="region">
 
-    <form id="addEditorshipToPerson" class="customForm noIE67" action="${submitUrl}"  role="add/edit editorship">
+    <form id="addEditorshipToPerson" class="customForm noIE67" action="${submitUrl}">
 
 
     <p class="inline">
-        <label for="orgType">${i18n().document_type_capitalized} ${requiredHint}</label>
+        <label for="typeSelector">${i18n().document_type_capitalized} ${requiredHint}</label>
         <#assign docTypeOpts = editConfiguration.pageData.documentType />
         <select id="typeSelector" name="documentType" acGroupName="document">
             <#list docTypeOpts?keys as key>
@@ -114,7 +114,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
   	<#--End draw elements-->
     <input type="hidden" id="editKey" name="editKey" value="${editKey}"/>
     <p class="submit">
-         <input type="submit" id="submit" value="${submitButtonText}"/><span class="or"> ${i18n().or} </span>
+         <input type="submit" id="submit" value="${submitButtonText}" aria-label="${submitButtonText}"/><span class="or"> ${i18n().or} </span>
          <a class="cancel" href="${cancelUrl}" title="${i18n().cancel_title}">${i18n().cancel_link}</a>
      </p>
 

@@ -44,9 +44,9 @@ corresponding changes in the included Templates. -->
 
     <#-- VIEW TYPE FILTER -->
     <div id="view-type-filter" style="display:${viewTypeFilterDisplay};">
-    	<input type="radio" name="view-type" value="ENTITY"> ${i18n().explore_capitalized} ${entityLabel} </input>
+    	<label class="inline"><input type="radio" name="view-type" value="ENTITY"> ${i18n().explore_capitalized} ${entityLabel}</label>
     	<img class="filterInfoIcon" id="exploreInfoIcon" src="${urls.images}/iconInfo.png" alt="${i18n().info_icon}" title="" /><br>
-		<input type="radio" name="view-type" value="COMPARISON"> ${i18n().compare_organizations} <#--/ people --></input>
+		<label class="inline"><input type="radio" name="view-type" value="COMPARISON"> ${i18n().compare_organizations} <#--/ people --></label>
 		<img class="filterInfoIcon" id="compareInfoIcon" src="${urls.images}/iconInfo.png" alt="${i18n().info_icon}" title="" /><br><br>
     </div>
 
