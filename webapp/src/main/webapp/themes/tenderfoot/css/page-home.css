@@ -30,12 +30,20 @@
     border-top: 1px solid rgba(220,228,227,.42); /* stroke */
     border-bottom: 1px solid rgba(220,228,227,.42); /* stroke */
     /* background-color: #395d7f; /* layer fill content */
-    background-color: #338caf;
-    border-bottom: 2px solid #62b6d7;
+    background-color: var(--primary-color-darker, #395d7f);;
+    border-bottom: 2px solid var(--primary-color, #62b6d7);
     color: #fff;
 }
 #home-stats {
     margin-top: 30px;
+    width: auto;
+    max-width: 921px;
+    height: auto;
+}
+#stats {
+    display: flow-root;
+    width: auto;
+    max-width: 875px;
 }
 #stats li {
     -moz-border-radius: 6px;
@@ -169,7 +177,8 @@ div#adjImgHeight {
     display: inline-block;
     margin-top: 30px;
     height: 632px;
-    width: 921px;
+    width: 100%;
+    max-width: 921px;
 }
 #home-geo-focus div#timeIndicatorGeo {
     text-align:center;

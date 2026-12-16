@@ -6287,6 +6287,13 @@ uil-data:no_add_to_person_profile.VIVO
         uil:hasApp       "VIVO" ;
         uil:hasKey       "no_add_to_person_profile" .
 
+uil-data:vivo_logo.VIVO
+        rdf:type         owl:NamedIndividual ;
+        rdf:type         uil:UILabel ;
+        rdfs:label       "VIVO Logo"@en-US ;
+        uil:hasApp       "VIVO" ;
+        uil:hasKey       "vivo_logo" .
+        
 uil-data:organization_metrics_report.VIVO
         rdf:type         owl:NamedIndividual ;
         rdf:type         uil:UILabel ;
