@@ -19,7 +19,7 @@ ul#browse-classes .count-classes {
 }
 /* ALPHA BROWSE------>  */
 nav#alpha-browse-container {
-    width: 739px;
+    max-width: 739px;
 }
 ul#alpha-browse-individuals {
     background-color: #fff;
@@ -47,7 +47,7 @@ nav#alpha-browse-container {
 }
 /* BROWSE INDIVIDUALS------>  */
 #individuals-in-class {
-    width: 739px;
+    max-width: 739px;
     border: 1px solid #dde4e3;
     background-color: #fff;
 }

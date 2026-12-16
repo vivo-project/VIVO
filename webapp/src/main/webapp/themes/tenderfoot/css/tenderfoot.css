@@ -95,6 +95,13 @@ body > .banner {
     background: #ffffff;
 }
 
+/* Full-width rows outside a .container: drop Bootstrap's -15px gutters so they don't overflow the viewport */
+body > .row,
+footer > .row {
+    margin-left: 0;
+    margin-right: 0;
+}
+
 .row.title {
     background: var(--primary-color, #398AAC);
     padding-top: 7px;

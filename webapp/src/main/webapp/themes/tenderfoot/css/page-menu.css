@@ -1,5 +1,5 @@
 #menupage-intro {
-    width: 920px;
+    max-width: 920px;
     background: #fff;
 }
 #menupage-intro h2 {
@@ -14,7 +14,7 @@
     border-right: 1px solid #e8ece9;
 }
 #menupage-content {
-    width: 900px;
+    max-width: 900px;
 }
 #menupage-content h3 {
     font-size: 1.5em;

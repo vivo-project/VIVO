@@ -447,7 +447,7 @@ hr.formDivider {
 /* HEADER ------>  */
 #branding {
     position: relative;
-    width: 970px;
+    max-width: 970px;
     height: 114px;
     margin: 0 auto;
 }
