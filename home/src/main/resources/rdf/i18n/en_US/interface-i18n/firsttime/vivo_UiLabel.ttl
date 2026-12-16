@@ -6293,3 +6293,17 @@ uil-data:vivo_logo.VIVO
         rdfs:label       "VIVO Logo"@en-US ;
         uil:hasApp       "VIVO" ;
         uil:hasKey       "vivo_logo" .
+        
+uil-data:organization_metrics_report.VIVO
+        rdf:type         owl:NamedIndividual ;
+        rdf:type         uil:UILabel ;
+        rdfs:label       "Metrics report"@en-US ;
+        uil:hasApp       "VIVO" ;
+        uil:hasKey       "organization_metrics_report" .
+
+uil-data:organization_trends_report.VIVO
+        rdf:type         owl:NamedIndividual ;
+        rdf:type         uil:UILabel ;
+        rdfs:label       "Trends report"@en-US ;
+        uil:hasApp       "VIVO" ;
+        uil:hasKey       "organization_trends_report" .
