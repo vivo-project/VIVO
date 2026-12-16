@@ -29,7 +29,7 @@
         <#break>
     </#switch>
     <textarea name="externalIds" rows="15" cols="50" aria-labelledby="externalIdsHeading"></textarea><br />
-    <input type="submit" value="${i18n().create_and_link_submit_ids}" class="submit" /><br />
+    <input type="submit" value="${i18n().create_and_link_submit_ids}" aria-label="${i18n().create_and_link_submit_ids}" class="submit" /><br />
     <input type="hidden" name="action" value="findID" />
     <input type="hidden" name="profileUri" value="${profileUri!}" />
 </form>

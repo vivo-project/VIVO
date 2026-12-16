@@ -97,7 +97,7 @@
 
 <section id="showAddForm" role="region">
     <input type="hidden" name = "editKey" value="${editKey}" />
-    <input type="submit" id="showAddFormButton" value="${i18n().add_author}" role="button" />
+    <input type="submit" id="showAddFormButton" value="${i18n().add_author}" aria-label="${i18n().add_author}" role="button" />
 
     <span class="or"> ${i18n().or} </span>
     <a id="returnLink" class="cancel" href="${cancelUrl}&url=/individual" title="${i18n().cancel_title}">${i18n().return_to_publication}</a>
@@ -173,7 +173,7 @@
 
         <p class="submit">
             <input type="hidden" name = "editKey" value="${editKey}" />
-            <input type="submit" id="submit" value="${i18n().add_author}" role="button" />
+            <input type="submit" id="submit" value="${i18n().add_author}" aria-label="${i18n().add_author}" role="button" />
 
             <span class="or"> ${i18n().or} </span>
 
