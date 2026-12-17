@@ -53,6 +53,7 @@ else
 fi
 
 # helper function to copy configuration file from template
+# $1 NAME CONFIGURATION FILE
 function_copy_from_template() {
   local file="$1"
 
@@ -70,7 +71,7 @@ function_copy_from_template() {
 # copy runtime.properties if it does not exist
 if [[ ! -f "$RUNTIME_PROPERTIES" ]]; then
   echo "Copying $VIVO_HOME/config/example.runtime.properties to runtime.properties (doesn't exist yet)"
-  ! function_copy_from_template runtime.properties && exit 1
+  ! function_copy_from_template "runtime.properties" && exit 1
 else
   echo "Using existing $RUNTIME_PROPERTIES"
 fi
@@ -78,7 +79,7 @@ fi
 # copy applicationSetup.n3 if it does not exist
 if [[ ! -f "$APPLICATION_SETUP" ]]; then
   echo "Copying $VIVO_HOME/config/example.applicationSetup.n3 to applicationSetup.n3 (doesn't exist yet)"
-  ! function_copy_from_template applicationSetup.n3 && exit 1
+  ! function_copy_from_template "applicationSetup.n3" && exit 1
 else
   echo "Using existing $APPLICATION_SETUP"
 fi
@@ -86,25 +87,29 @@ fi
 # copy applicationSetup.n3/runtime.properties if RECONFIGURE = true
 if [[ "$RECONFIGURE" == "true" ]]; then
   echo "Copying example.runtime.properties to runtime.properties RECONFIGURE = 'true' (true/false)"
-  ! function_copy_from_template runtime.properties && exit 1
+  ! function_copy_from_template "runtime.properties" && exit 1
   echo "Copying example.applicationSetup.n3 to applicationSetup.n3 for RECONFIGURE = 'true' (true/false)"
-  ! function_copy_from_template applicationSetup.n3 && exit 1
+  ! function_copy_from_template "applicationSetup.n3" && exit 1
 else
   echo "Using existing applicationSetup.n3 and runtime.properties RECONFIGURE = '$RECONFIGURE' (true/false)"
 fi
 
 # check requirements to set SEARCH_ENGINE_TYPE and SEARCH_ENGINE_URL
+# $1 SEARCH_ENGINE_TYPE
+# $2 SEARCH_ENGINE_URL
 function_check_requirements_search_engine() {
-  if [[ -n "$SEARCH_ENGINE_TYPE" && -n "$SEARCH_ENGINE_URL"
-    && "$SEARCH_ENGINE_TYPE" =~ ^(solr|elasticsearch|opensearch)$ ]]; then
+  local engine="$1"
+  local url="$2"
+
+  if [[ -n "$engine" && -n "$url" && "$engine" =~ ^(solr|elasticsearch|opensearch)$ ]]; then
     return 0
   fi
 
-  if [[ -z "$SEARCH_ENGINE_TYPE" || ! "$SEARCH_ENGINE_TYPE" =~ ^(solr|elasticsearch|opensearch)$ ]]; then
-    echo "ERROR: Invalid SEARCH_ENGINE_TYPE = '$SEARCH_ENGINE_TYPE' (solr/elasticsearch/opensearch)"
+  if [[ -z "$engine" || ! "$engine" =~ ^(solr|elasticsearch|opensearch)$ ]]; then
+    echo "ERROR: Invalid SEARCH_ENGINE_TYPE = '$engine' (solr/elasticsearch/opensearch)"
   fi
 
-  if [[ -z "$SEARCH_ENGINE_URL" ]]; then
+  if [[ -z "$url" ]]; then
     echo "ERROR: SEARCH_ENGINE_URL can't be empty"
   fi
 
@@ -112,14 +117,19 @@ function_check_requirements_search_engine() {
 }
 
 # update SEARCH_ENGINE_TYPE in applicationSetup.n3
+# $1 APPLICATION_SETUP
+# $2 SEARCH_ENGINE_TYPE
+# $3 SEARCH_ENGINE_URL
 function_update_search_engine_type() {
-  local file="$APPLICATION_SETUP"
-  local engine="$SEARCH_ENGINE_TYPE"
+  local file="$1"
+  local engine="$2"
+  local url="$3"
+
   local -a sed_args
   local -a elastic_sed_args
   local -a open_sed_args
 
-  echo "Configuring applicationSetup.n3 with SEARCH_ENGINE_TYPE = '$SEARCH_ENGINE_TYPE'"
+  echo "Configuring applicationSetup.n3 with SEARCH_ENGINE_TYPE = '$engine'"
 
   # set to Solr
   sed_args=(
@@ -143,7 +153,7 @@ function_update_search_engine_type() {
   esac
 
   if ! sed -i.bak "${sed_args[@]}" "$file"; then
-    echo "ERROR: Failed updating $file with SEARCH_ENGINE_TYPE = '$SEARCH_ENGINE_TYPE'"
+    echo "ERROR: Failed updating $file with SEARCH_ENGINE_TYPE = '$engine'"
     return 1
   fi
 
@@ -152,13 +162,21 @@ function_update_search_engine_type() {
   return 0
 }
 if [[ -n "$SEARCH_ENGINE_TYPE" || -n "$SEARCH_ENGINE_URL" ]]; then
-  ! function_check_requirements_search_engine && exit 1
-  ! function_update_search_engine_type && exit 1
+  if ! function_check_requirements_search_engine \
+         "$SEARCH_ENGINE_TYPE" \
+         "$SEARCH_ENGINE_URL"; then
+    exit 1
+  fi
+  if ! function_update_search_engine_type \
+         "$APPLICATION_SETUP" \
+         "$SEARCH_ENGINE_TYPE" \
+         "$SEARCH_ENGINE_URL"; then
+    exit 1
+  fi
 else
   echo "Using existing SEARCH_ENGINE_TYPE"
 fi
 
-# update properties in runtime.properties
 declare -A ENV_VARS_RUNTIME_PROPERTIES=(
   [SEARCH_ENGINE_URL]=vitro.local.searchengine.url
   [SEARCH_ENGINE_USERNAME]=vitro.local.searchengine.username
@@ -175,8 +193,17 @@ declare -A ENV_VARS_RUNTIME_PROPERTIES=(
   [LANGUAGE_FILTER_ENABLED]=RDFService.languageFilter
   [FORCE_LOCALE]=languages.forceLocale
 )
+# update properties in runtime.properties
+# $1 RUNTIME_PROPERTIES
+# $2 SEARCH_ENGINE_TYPE
+# $3 SEARCH_ENGINE_URL
+# $4 ENV_VARS_RUNTIME_PROPERTIES (var name as string)
 function_update_runtime_properties() {
-  local file="$RUNTIME_PROPERTIES"
+  local file="$1"
+  local engine="$2"
+  local url="$3"
+  local -n vars="$4"
+
   local env_name property value value_log
   local property_regex value_escaped property_escaped
   local -A update_list
@@ -186,8 +213,8 @@ function_update_runtime_properties() {
   local match_regex
 
   # prepare property value pairs
-  for env_name in "${!ENV_VARS_RUNTIME_PROPERTIES[@]}"; do
-    property=${ENV_VARS_RUNTIME_PROPERTIES["$env_name"]}
+  for env_name in "${!vars[@]}"; do
+    property=${vars["$env_name"]}
     value=${!env_name:-}
     value_log="$value"
     [[ "$env_name" == *PASSWORD* ]] && value_log="***MASKED***"
@@ -203,9 +230,9 @@ function_update_runtime_properties() {
         echo "ERROR: Invalid $env_name: $property = '$value_log' ($env_name: true/false)"
         continue
       fi
-    elif [[ "$env_name" == SEARCH_ENGINE_URL ]]; then
-      ! function_check_requirements_search_engine && return 1
-      [[ "$SEARCH_ENGINE_TYPE" == "solr" ]] && property="vitro.local.solr.url"
+    elif [[ "$env_name" == "SEARCH_ENGINE_URL" ]]; then
+      ! function_check_requirements_search_engine "$engine" "$url" && return 1
+      [[ "$engine" == "solr" ]] && property="vitro.local.solr.url"
     fi
     echo "Added to update queue: $env_name: $property = '$value_log'"
     update_list["$property"]="$value"
@@ -276,31 +303,49 @@ function_update_runtime_properties() {
 
   return 0
 }
-! function_update_runtime_properties && exit 1
+if ! function_update_runtime_properties \
+       "$RUNTIME_PROPERTIES" \
+       "$SEARCH_ENGINE_TYPE" \
+       "$SEARCH_ENGINE_URL" \
+       "ENV_VARS_RUNTIME_PROPERTIES"; then
+  exit 1
+fi
+
+# check requirements for downloading sample data
+# $1 SAMPLE_DATA_REPO_URL
+# $2 SAMPLE_DATA_BRANCH
+function_check_requirements_sample_data(){
+  local url="$1"
+  local branch="$2"
+
+  if [[ -n "$url" && -n "$branch" ]]; then
+    return 0
+  fi
+
+  if [[ -z "$url" ]]; then
+    echo "ERROR: SAMPLE_DATA_REPO_URL can't be empty with LOAD_SAMPLE_DATA"
+  fi
+
+  if [[ -z "$branch" ]]; then
+    echo "ERROR: SAMPLE_DATA_BRANCH can't be empty with LOAD_SAMPLE_DATA"
+  fi
+
+  return 1
+}
 
 # if LOAD_SAMPLE_DATA = true download sample data and add to WAR file
-function_check_requirements_sample_data(){
-    if [[ -n "$SAMPLE_DATA_REPO_URL" && -n $SAMPLE_DATA_BRANCH ]]; then
-      return 0
-    fi
-
-    if [[ -z "$SAMPLE_DATA_REPO_URL" ]]; then
-      echo "ERROR: SAMPLE_DATA_REPO_URL can't be empty with LOAD_SAMPLE_DATA"
-    fi
-
-    if [[ -z "$SAMPLE_DATA_BRANCH" ]]; then
-      echo "ERROR: SAMPLE_DATA_BRANCH can't be empty with LOAD_SAMPLE_DATA"
-    fi
-
-    return 1
-}
+# $1 $SAMPLE_DATA_REPO_URL
+# $2 $SAMPLE_DATA_BRANCH
+# $3 SAMPLE_DATA_DIRECTORY
+# $4 WAR
 function_load_sample_data() {
-  local url="$SAMPLE_DATA_REPO_URL"
-  local branch="$SAMPLE_DATA_BRANCH"
-  local sample_dir="${SAMPLE_DATA_DIRECTORY:-./}"
+  local url="$1"
+  local branch="$2"
+  local sample_dir="${3:-./}"
+  local war="$4"
+
   local repo_clone_dir="vivo-sample-data"
   local src="$repo_clone_dir/$sample_dir"
-  local war="$CATALINA_HOME/webapps/ROOT.war"
   local war_dir="WEB-INF/resources/home-files/rdf/abox/filegraph"
   local tmp file message
 
@@ -354,11 +399,17 @@ function_load_sample_data() {
   return 0
 }
 if [[ "$LOAD_SAMPLE_DATA" == "true" && ! -f "$TOMCAT_CONTEXT_MARKER" ]]; then
-  if ! function_check_requirements_sample_data; then
+  if ! function_check_requirements_sample_data \
+         "$SAMPLE_DATA_REPO_URL" \
+         "$SAMPLE_DATA_BRANCH"; then
     exit 1
   else
     echo "Starting adding sample data from $SAMPLE_DATA_REPO_URL"
-    if ! function_load_sample_data; then
+    if ! function_load_sample_data \
+         "$SAMPLE_DATA_REPO_URL" \
+         "$SAMPLE_DATA_BRANCH" \
+         "$SAMPLE_DATA_DIRECTORY" \
+         "$CATALINA_HOME/webapps/ROOT.war"; then
       echo "ERROR: Failed loading sample data"
       exit 1
     fi
