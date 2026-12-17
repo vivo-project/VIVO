@@ -4,41 +4,16 @@ on:
   push:
     branches:
       - main
+    tags:
+      - vivo-1.1*
   workflow_dispatch:
 
 jobs:
   docker:
     runs-on: ubuntu-latest
 
-    env:
-      MAVEN_OPTS: -Xmx1024M
-
     steps:
       - uses: actions/checkout@v2
-
-      - name: Clone Vitro
-        run: git clone https://github.com/vivo-project/Vitro.git ../Vitro
-
-      - name: Maven Cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.m2/repository
-          key: ${{ runner.os }}-cache-m2-${{ hashFiles('**/pom.xml') }}
-          restore-keys: ${{ runner.os }}-cache-m2-
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: 11
-
-      - name: Maven Build
-        run: |
-          cd ../VIVO
-          mvn clean install -Dvivo-dir=/usr/local/vivo/home -Dapp-name=vivo -Ddefault-theme=wilma
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v1
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v1
@@ -48,15 +23,40 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      
+
+      - name: Determine Docker tag and release type
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF_NAME}" == "main" ]]; then
+            SRC_TAG="main"
+            DOCKER_TAG="development"
+          else
+            # Get the highest version tag
+            LATEST_TAG=$(git ls-remote --tags --refs https://github.com/vivo-project/VIVO.git 'vivo-*' \
+            | sed 's#.*refs/tags/##' \
+            | grep -E '^vivo-[0-9]+\.[0-9]+\.[0-9]+$' \
+            | sort -V | tail -1)
+
+            SRC_TAG="${GITHUB_REF_NAME}"
+            DOCKER_TAG="${GITHUB_REF_NAME}"
+            if [[ "${GITHUB_REF_NAME}" == "${LATEST_TAG}" ]]; then
+              DOCKER_TAG="latest"
+            fi
+          fi
+          echo "SRC_TAG=${SRC_TAG}" >> "$GITHUB_ENV"
+          echo "DOCKER_TAG=${DOCKER_TAG}" >> "$GITHUB_ENV"
+
       - name: Build and push
         id: docker_build
         uses: docker/build-push-action@v2
         with:
           context: .
           file: ./Dockerfile
+          platforms: linux/amd64
           push: true
-          tags: vivoweb/vivo:latest
+          tags: vivoweb/vivo:${{ env.DOCKER_TAG }}
+          build-args: |
+            SRC_TAG=${{ env.SRC_TAG }}
 
       - name: Image digest
-        run: echo ${{ steps.docker_build.outputs.digest }}
+        run: echo "${{ steps.docker_build.outputs.digest }}"
