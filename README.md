@@ -83,7 +83,7 @@ VIVO docker container is available at [vivoweb/vivo](https://hub.docker.com/repo
 - create a directory where your persistent directories `vivo-cores` and `vivo-home`) will reside
 - copy `Dockerfile` to this directory
 - open a terminal in this directory
-- build image by running `docker build --build-arg SRC_TAG=<source-tag> -t vivoweb/vivo:local .`
+- build image by running `docker build --build-arg SRC_TAG=<source-tag> -t local/vivo:<source-tag> .`
   - source-tag: this is the branch or tag on github, e.g. main (branch), vivo-1.16.1 (release tag)
   - this will create the image `vivoweb/vivo:local`
 - pull vivo-solr from Docker Hub by running `docker pull vivoweb/vivo-solr:latest`
@@ -107,7 +107,7 @@ VIVO docker container is available at [vivoweb/vivo](https://hub.docker.com/repo
     -e SEARCH_ENGINE_URL=http://vivo-solr:8983/solr/vivocore \
     --network vivoweb \
     --mount type=bind,source="$(pwd)/vivo-home",target=/usr/local/vivo/home \
-    vivoweb/vivo:local
+    local/vivo:<source-tag>
   ```
 
 ### Deploy with docker-compose.yml
