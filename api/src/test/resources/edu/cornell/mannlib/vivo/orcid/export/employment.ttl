@@ -1,0 +1,34 @@
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix vivo:  <http://vivoweb.org/ontology/core#> .
+@prefix obo:   <http://purl.obolibrary.org/obo/> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+@prefix foaf:  <http://xmlns.com/foaf/0.1/> .
+@prefix ex:    <http://example.org/individual/> .
+
+ex:position1 a vivo:FacultyPosition ;
+    rdfs:label "Professor"@en ;
+    vivo:relates ex:department1 , ex:person1 ;
+    vivo:dateTimeInterval ex:interval1 .
+
+ex:interval1 vivo:start ex:start1 .
+
+ex:start1 vivo:dateTime "2015-09-01T00:00:00"^^xsd:dateTime ;
+    vivo:dateTimePrecision vivo:yearPrecision .
+
+ex:person1 a foaf:Person ;
+    rdfs:label "Ana Anic" .
+
+ex:department1 a foaf:Organization ;
+    rdfs:label "Department of Physics"@en ;
+    obo:BFO_0000050 ex:university1 .
+
+ex:university1 a foaf:Organization ;
+    rdfs:label "Example University"@en ;
+    vivo:rorId "https://ror.org/00example" ;
+    obo:ARG_2000028 ex:university1Vcard .
+
+ex:university1Vcard vcard:hasAddress ex:university1Address .
+
+ex:university1Address vcard:locality "Berlin" ;
+    vcard:country "Germany" .

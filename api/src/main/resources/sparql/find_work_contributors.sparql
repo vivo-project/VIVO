@@ -1,0 +1,43 @@
+PREFIX rdf:      <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:     <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX vivo:     <http://vivoweb.org/ontology/core#>
+PREFIX obo:      <http://purl.obolibrary.org/obo/>
+PREFIX vcard:    <http://www.w3.org/2006/vcard/ns#>
+PREFIX foaf:     <http://xmlns.com/foaf/0.1/>
+
+SELECT DISTINCT ?resource
+                ?relationship
+                ?role
+                ?rank
+                ?author
+                ?authorName
+                ?authorEmail
+                ?orcidId
+WHERE {
+    %1$s
+
+    ?resource vivo:relatedBy ?relationship .
+    ?relationship a ?role .
+    FILTER (?role IN (vivo:Authorship, vivo:Editorship))
+
+    ?relationship vivo:relates ?author .
+    ?author a foaf:Person .
+
+    OPTIONAL {
+        ?relationship vivo:rank ?rank .
+    }
+
+    OPTIONAL {
+        ?author rdfs:label ?authorName .
+    }
+
+    OPTIONAL {
+        ?author obo:ARG_2000028 ?vcardIndividual .
+        ?vcardIndividual vcard:hasEmail ?emailNode .
+        ?emailNode vcard:email ?authorEmail .
+    }
+
+    OPTIONAL {
+        ?author vivo:orcidId ?orcidId .
+    }
+}
