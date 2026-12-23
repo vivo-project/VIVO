@@ -195,7 +195,7 @@
                         <h4 class="testfile-step-subheader">${i18n().download_template}</h4>
                         <form id="downloadTemplateForm" method="post" action=${postTo}>
                             <input type="hidden" id="${paramMode}" name="${paramMode}" value="${modeDownloadTemplate}" />
-                            <p><input id="submit" type="submit" name="submit" value="${i18n().download}" /> ${jobSpecificDownloadHelp}</p>
+                            <p><input id="submit" type="submit" name="submit" value="${i18n().download}" aria-label="${i18n().download}" /> ${jobSpecificDownloadHelp}</p>
                         </form>
                     </div>
                 </div>
@@ -224,7 +224,7 @@
                             <input type="hidden" id="${paramFirstUpload}" name="${paramFirstUpload}" value="true" />
                             <!--<input type="hidden" id="${paramJob}" name="${paramJob}" value="${job}" /> -->
                             <input type="file" name="${paramUploadedFile}" />
-                            <input type="submit" name="submit" value="${i18n().upload_capitalized}" />
+                            <input type="submit" name="submit" value="${i18n().upload_capitalized}" aria-label="${i18n().upload_capitalized}" />
                             <iframe id="uploadTarget" name="uploadTarget" src=""></iframe>
                         </form>
                         <h5>${i18n().uploaded_files}</h5>
@@ -237,7 +237,7 @@
                     <h3 class="testfile-step-header">${i18n().step_four}</h3>
                     <div id="step4-inner" class="testfile-step-body">
                         <h4 class="testfile-step-subheader">${i18n().harvest_capitalized}</h4>
-                        <p><input type="button" name="harvestButton" id="harvestButton" class="green button" value="${i18n().harvest_capitalized}" /><span id="harvestButtonHelpText">${i18n().click_to_harvest}</span></p>
+                        <p><input type="button" name="harvestButton" id="harvestButton" class="green button" value="${i18n().harvest_capitalized}" aria-label="${i18n().harvest_capitalized}" /><span id="harvestButtonHelpText">${i18n().click_to_harvest}</span></p>
                     </div>
                 </div>
 

@@ -120,12 +120,16 @@ var CheckBoxPanel = ControlPanel.extend({
 		var me = this;
 		var description
 		var text = me.options.text;
-		var checkBox = $('<label style="font-size: 75%; line-height: 1.5; vertical-align: middle;"><input type="checkbox" aria-label="' + text + '" style="vertical-align: middle; margin-right: 4px;">' + text + '</label>');
-		me.checkBox = checkBox;
+		/* Wrap in a label so the checkbox gets the text as its accessible name */
+		var label = $('<label style="font-size: 75%; line-height: 1.5; vertical-align: middle;"><input type="checkbox" style="vertical-align: middle; margin-right: 4px;">'
+				+ text
+				+ '</label>'
+			);
+		me.checkBox = label.find('input');
 
 		var div = me.getDiv();
 		div.css("margin-right", "10px");
-		div.append(checkBox);
+		div.append(label);
 
 		me.checkBox.prop('checked', me.options.checked);
 		/* Init contents if it is given */

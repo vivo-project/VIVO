@@ -89,7 +89,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
 
 <#if submissionErrors?has_content>
     <section id="error-alert" role="alert">
-        <img src="${urls.images}/iconAlert.png" width="24" height="24" alert="${i18n().error_alert_icon}" />
+        <img src="${urls.images}/iconAlert.png" width="24" height="24" alt="${i18n().error_alert_icon}" />
         <p>
         <#--below shows examples of both printing out all error messages and checking the error message for a specific field-->
         <#list submissionErrors?keys as errorFieldName>
@@ -128,7 +128,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
 
 <section id="add${roleDescriptor?cap_first}RoleToPersonTwoStage" role="region">
 
-    <form id="add${roleDescriptor?cap_first}RoleToPersonTwoStage" class="customForm noIE67" action="${submitUrl}"  role="add/edit grant role">
+    <form id="add${roleDescriptor?cap_first}RoleToPersonTwoStage" class="customForm noIE67" action="${submitUrl}">
 
        <p class="inline">
         <label for="typeSelector">${typeSelectorLabel?cap_first}<#if editMode != "edit"> ${requiredHint}<#else>:</#if></label>
@@ -189,25 +189,25 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
             <#if numDateFields == 1 >
                <#--Generated html is a map with key name mapping to html string-->
                <#if htmlForElements?keys?seq_contains("startField")>
-                	<label class="dateTimeLabel" for="startField">${i18n().start_year}</label>
+                	<label class="dateTimeLabel" for="startField-year">${i18n().start_year}</label>
                		<@lvf.printYearField "startField" /> ${yearHint}
                </#if>
             <#else>
                 <h4 class="label">${i18n().years_participating} </h4>
                 <#if htmlForElements?keys?seq_contains("startField")>
-                	<label class="dateTime" for="startField">${i18n().start_year}</label>
+                	<label class="dateTime" for="startField-year">${i18n().start_year}</label>
                		<@lvf.printYearField "startField" /> ${yearHint}
                </#if>
                <p></p>
                <#if htmlForElements?keys?seq_contains("endField")>
-                    <label class="dateTime" for="endField">${i18n().end_year}</label>
+                    <label class="dateTime" for="endField-year">${i18n().end_year}</label>
                		<@lvf.printYearField "endField" /> ${yearHint}
                </#if>
             </#if>
 <#--        </div> -->
         <p class="submit">
             <input type="hidden" id="editKey" name="editKey" value="${editKey}" />
-            <input type="submit" id="submit" value="${submitButtonText}"/><span class="or"> ${i18n().or} </span><a class="cancel" href="${cancelUrl}" title="${i18n().cancel_title}">${i18n().cancel_link}</a>
+            <input type="submit" id="submit" value="${submitButtonText}" aria-label="${submitButtonText}"/><span class="or"> ${i18n().or} </span><a class="cancel" href="${cancelUrl}" title="${i18n().cancel_title}">${i18n().cancel_link}</a>
         </p>
 
         <p id="requiredLegend" class="requiredHint">* ${i18n().required_fields}</p>

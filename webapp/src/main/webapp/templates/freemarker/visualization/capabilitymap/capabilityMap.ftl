@@ -31,7 +31,8 @@ ${stylesheets.add(
         view: '${i18n().view?js_string}',
         capability_map_remove_person: '${i18n().capability_map_remove_person?js_string}',
         capability_map_svg_title: '${i18n().capability_map_svg_title?js_string}',
-        capability_map_svg_desc: '${i18n().capability_map_svg_desc?js_string}'
+        capability_map_svg_desc: '${i18n().capability_map_svg_desc?js_string}',
+        refresh: '${i18n().refresh?js_string}'
     };
     var contextPath = "${urls.base}";
     $(document).ready(function() {
@@ -81,9 +82,9 @@ ${stylesheets.add(
                 <input name="query" id="query" size="34" value="" onfocus="" accesskey="q" onblur="" type="text" onkeydown="queryKeyDown(event);" aria-label="${i18n().capability_map_input?js_string}" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-owns="query-autocomplete-list">
                 <label id="cutofflabel" for="queryCutoff">Cutoff:</label>
                 <input id="queryCutoff" name="queryCutoff" type="text" title="Cutoff" size="4" value="10" aria-label="Cutoff">
-                <input value="${i18n().cap_map_search}" type="button" id="add" onclick="addKwd();">
-                <input value="${i18n().cap_map_search_expand}" type="button" id="sExpand" onclick="expandLastQuery = 1; addKwd();">
-                <input value="${i18n().cap_map_reset}" id="resetButton" type="button" onclick="reset()" disabled>
+                <input value="${i18n().cap_map_search?html}" aria-label="${i18n().cap_map_search?html}" type="button" id="add" onclick="addKwd();">
+                <input value="${i18n().cap_map_search_expand?html}" aria-label="${i18n().cap_map_search_expand?html}" type="button" id="sExpand" onclick="expandLastQuery = 1; addKwd();">
+                <input value="${i18n().cap_map_reset?html}" aria-label="${i18n().cap_map_reset?html}" id="resetButton" type="button" onclick="reset()" disabled>
                 <!-- a style="display:inline-block; float:right; line-height:32px; height:32px; cursor:pointer" onclick="showhideadvanced(this)">Show advanced</a -->
             </span>
         </p>

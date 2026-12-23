@@ -98,9 +98,9 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
 
 <section id="personHasAwardOrHonor" role="region">
 
-    <form id="personHasAwardOrHonor" class="customForm noIE67" action="${submitUrl}"  role="add/edit AwardOrHonor">
+    <form id="personHasAwardOrHonor" class="customForm noIE67" action="${submitUrl}">
     <p>
-        <label for="relatedIndLabel">${i18n().award_honor_name} ${requiredHint}</label>
+        <label for="award">${i18n().award_honor_name} ${requiredHint}</label>
             <input class="acSelector" size="50"  type="text" id="award" acGroupName="award" name="awardLabel" value="${awardLabelValue}">
             <input class="display" type="hidden" id="awardDisplay" acGroupName="award" name="awardLabelDisplay" value="${awardLabelDisplayValue}">
     </p>
@@ -151,12 +151,12 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
     </p>
     <#--Need to draw edit elements for dates here-->
     <#if htmlForElements?keys?seq_contains("startField")>
-        <label class="dateTime" for="startField">${i18n().start_capitalized}</label>
+        <label class="dateTime" for="startField-year">${i18n().start_capitalized}</label>
 		${htmlForElements["startField"]} ${yearHint}
     </#if>
     <br/>
     <#if htmlForElements?keys?seq_contains("endField")>
-		<label class="dateTime" for="endField">${i18n().end_capitalized}</label>
+		<label class="dateTime" for="endField-year">${i18n().end_capitalized}</label>
 	 	${htmlForElements["endField"]} ${yearHint}
     </#if>
 	<#--End draw elements-->
@@ -165,7 +165,7 @@ Set this flag on the input acUriReceiver where you would like this behavior to o
     <input type="hidden" id="editKey" name="editKey" value="${editKey}"/>
 
     <p class="submit">
-         <input type="submit" class="submit" value="${submitButtonText}"/><span class="or"> ${i18n().or} </span>
+         <input type="submit" class="submit" value="${submitButtonText}" aria-label="${submitButtonText}"/><span class="or"> ${i18n().or} </span>
          <a class="cancel" href="${cancelUrl}" title="${i18n().cancel_title}">${i18n().cancel_link}</a>
      </p>
 
