@@ -6,7 +6,7 @@
         <#if !editable && individual.person() >
             <p class="individual-section-label">${i18n().websites}</p>
         </#if>
-        <@p.addLinkWithLabel webpage editable i18n().websites headingTag="p"/>
+        <@p.addLinkWithLabel property=webpage editable=editable label=i18n().websites headingTag="p"/>
         <#assign localName = webpage.localName>
         <ul id="individual-${localName}" class="individual-urls" role="list" <#if individual.organization() && !editable>style="font-size:1.15em"</#if>>
             <@p.objectProperty webpage editable />
