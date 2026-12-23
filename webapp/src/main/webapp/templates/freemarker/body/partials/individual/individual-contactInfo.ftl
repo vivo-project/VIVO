@@ -19,7 +19,7 @@
 <#-- Phone -->
 
 <#if phone?has_content> <#-- true when the property is in the list, even if not populated (when editing) -->
-    <@p.addLinkWithLabel phone editable headingTag="p" />
+    <@p.addLinkWithLabel property=phone editable=editable headingTag="p" />
     <#if phone.statements?has_content> <#-- if there are any statements -->
         <ul id="individual-phone" role="list" <#if editable>style="list-style:none;margin-left:0;"</#if>>
             <#list phone.statements as statement>
@@ -41,7 +41,7 @@
         <#local label = "${i18n().additional_emails_capitalized}">
     </#if>
     <#if email?has_content> <#-- true when the property is in the list, even if not populated (when editing) -->
-        <@p.addLinkWithLabel email editable label headingTag="p"/>
+        <@p.addLinkWithLabel property=email editable=editable label=label headingTag="p"/>
         <#if email.statements?has_content> <#-- if there are any statements -->
             <ul id="${listId}" class="individual-emails" role="list" <#if editable>style="list-style:none;margin-left:0;"</#if>>
                 <#list email.statements as statement>
