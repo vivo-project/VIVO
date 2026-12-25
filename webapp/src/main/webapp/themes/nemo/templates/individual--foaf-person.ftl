@@ -98,11 +98,11 @@ Add divs and wrapper to create funnelback basket controls. MUST BE REMOVED BEFOR
 						<!-- Contact Info -->
 						<div id="individual-tools-people">
 							<span id="iconControlsLeftSide">
-								<button id="uriIcon" class="nostyle" aria-label="${i18n().qr_icon_label}">
+								<button id="uriIcon" class="nostyle" aria-label="${i18n().uri_icon_label}">
 									<img title="${individual.uri}" src="${urls.images}/individual/uriIcon.gif" alt="${i18n().uri_icon}" aria-hidden="true" />
 								</button>
 								<#if checkNamesResult?has_content >
-									<button id="qrIcon" class="nostyle" aria-label="${i18n().uri_icon_label}">
+									<button id="qrIcon" class="nostyle" aria-label="${i18n().qr_icon_label}">
 										<img src="${urls.images}/individual/qr_icon.png" alt="${i18n().qr_icon}" aria-hidden="true" />
 									</button>
 									<span id="qrCodeImage" class="hidden">${qrCodeLinkedImage!} 
