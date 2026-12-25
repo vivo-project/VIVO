@@ -2,11 +2,11 @@
 
 <#-- Icon controls displayed in upper-right corner -->
 
-<button id="uriIcon" class="nostyle" aria-label="${i18n().qr_icon_label}">
+<button id="uriIcon" class="nostyle" aria-label="${i18n().uri_icon_label}">
 	<img title="${individual.uri}" src="${urls.images}/individual/share-uri-icon.png" alt="${i18n().share_the_uri}" aria-hidden="true" />
 </button>
 <#if checkNamesResult?has_content >
-    <button type="button" id="qrIcon" class="nostyle" aria-label="${i18n().qr_icon_label}">
+    <button id="qrIcon" class="nostyle" aria-label="${i18n().qr_icon_label}">
 		<img src="${urls.images}/individual/qr-code-icon.png" alt="${i18n().qr_icon}" aria-hidden="true" />
 	</button>
 	<span id="qrCodeImage" class="hidden">${qrCodeLinkedImage!}
