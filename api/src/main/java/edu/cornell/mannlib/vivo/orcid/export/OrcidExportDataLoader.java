@@ -29,6 +29,7 @@ import edu.cornell.mannlib.vivo.orcid.export.model.involvement.InvolvementDTO;
 import edu.cornell.mannlib.vivo.orcid.export.model.work.WorkDTO;
 import edu.cornell.mannlib.vivo.orcid.util.OrcidExternalOperationsUtil;
 import edu.cornell.mannlib.vivo.orcid.util.OrcidInternalOperationsUtil;
+import edu.cornell.mannlib.vivo.orcid.util.OrcidTokenRevokedException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -108,16 +109,18 @@ public class OrcidExportDataLoader {
         }
     }
 
-    public void exportSetForIndividual(String individualUri, ExportSet exportSet, String orcidId, String accessToken,
-                                       boolean sandboxed) {
+    public ExportResult exportSetForIndividual(String individualUri, ExportSet exportSet, String orcidId,
+                                               String accessToken, boolean sandboxed)
+        throws OrcidTokenRevokedException {
         OrcidConverter<? extends BaseEntityDTO> converter = createConverter(exportSet);
+        ExportResult result = new ExportResult();
 
         List<String> resourceUris;
         try {
             resourceUris = findResourceUris(individualUri, exportSet);
         } catch (OrcidExportException e) {
             log.error("Unable to find " + exportSet + " resources for " + individualUri + ", skipping export.", e);
-            return;
+            return result;
         }
 
         for (int offset = 0; offset < resourceUris.size(); offset += BATCH_SIZE) {
@@ -129,13 +132,16 @@ public class OrcidExportDataLoader {
             } catch (OrcidExportException e) {
                 log.error("Unable to load " + exportSet + " batch " + batch + " for " + individualUri +
                     ", skipping batch.", e);
+                result.recordFailed(batch.size());
                 continue;
             }
 
             for (Map<String, String> record : records) {
-                exportRecord(record, converter, orcidId, accessToken, sandboxed);
+                exportRecord(record, converter, orcidId, accessToken, sandboxed, result);
             }
         }
+
+        return result;
     }
 
     List<Map<String, String>> loadRecords(OrcidConverter<? extends BaseEntityDTO> converter, List<String> batch)
@@ -148,7 +154,8 @@ public class OrcidExportDataLoader {
     }
 
     private void exportRecord(Map<String, String> record, OrcidConverter<? extends BaseEntityDTO> converter,
-                              String orcidId, String accessToken, boolean sandboxed) {
+                              String orcidId, String accessToken, boolean sandboxed, ExportResult result)
+        throws OrcidTokenRevokedException {
         String resourceUri = record.get("resource");
 
         BaseEntityDTO dto;
@@ -157,11 +164,13 @@ public class OrcidExportDataLoader {
         } catch (OrcidExportException e) {
             log.error("Unable to convert " + resourceUri + " to ORCID " + converter.getEndpoint() +
                 ", skipping it.", e);
+            result.recordFailed(1);
             return;
         }
 
         if (!isRecordValid(dto)) {
             log.debug("Not pushing " + resourceUri + ", record is missing data required by ORCID.");
+            result.recordSkipped();
             return;
         }
 
@@ -169,6 +178,7 @@ public class OrcidExportDataLoader {
         boolean isRetryScenario = alreadyPushed;
         boolean tryPush = true;
         int retries = 0;
+        boolean pushed = false;
 
         try {
             while (tryPush && retries <= MAX_RETRIES) {
@@ -178,6 +188,7 @@ public class OrcidExportDataLoader {
 
                 if (!alreadyPushed && updateCode != null) {
                     OrcidInternalOperationsUtil.markAsPushed(resourceUri, updateCode);
+                    pushed = true;
                     tryPush = false;
                 } else if (isRetryScenario && updateCode != null && updateCode.equals("RETRY")) {
                     alreadyPushed = false;
@@ -185,11 +196,20 @@ public class OrcidExportDataLoader {
                     dto.setPutCode(null);
                     retries++;
                 } else {
+                    pushed = updateCode != null && !updateCode.equals("RETRY");
                     tryPush = false;
                 }
             }
+        } catch (OrcidTokenRevokedException e) {
+            throw e;
         } catch (Exception e) {
             log.error("Unable to push " + resourceUri + " to ORCID " + converter.getEndpoint() + ".", e);
+        }
+
+        if (pushed) {
+            result.recordPushed();
+        } else {
+            result.recordFailed(1);
         }
     }
 

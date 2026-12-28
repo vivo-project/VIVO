@@ -6,13 +6,9 @@ PREFIX obo:      <http://purl.obolibrary.org/obo/>
 PREFIX vcard:    <http://www.w3.org/2006/vcard/ns#>
 PREFIX foaf:     <http://xmlns.com/foaf/0.1/>
 
-# Loads work specific data for an already known batch of work URIs.
-#
-# %1$s - VALUES block binding ?resource to the URIs of the current batch.
-#
-# The VALUES block is repeated inside every sub-SELECT on purpose: sub-SELECTs
-# are evaluated bottom up, so an outer binding of ?resource does not constrain
-# them. Without it the aggregates below group over the whole triple store.
+# Do not remove the VALUES block from the sub-SELECTs. The outer ?resource
+# value does not limit a sub-SELECT. Without the block, the aggregates use
+# all the data in the triple store.
 
 SELECT ?resource
        ?resourceLabel

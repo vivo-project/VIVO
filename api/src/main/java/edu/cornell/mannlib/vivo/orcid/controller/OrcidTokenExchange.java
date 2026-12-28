@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.stream.Collectors;
 
 import edu.cornell.mannlib.vitro.webapp.web.URLEncoder;
+import edu.cornell.mannlib.vivo.orcid.util.OrcidExternalOperationsUtil;
 
 public class OrcidTokenExchange {
 
@@ -20,14 +21,16 @@ public class OrcidTokenExchange {
     private final String clientSecret;
 
     public OrcidTokenExchange(String clientId, String clientSecret, boolean inSandbox) {
-        this.clientId = clientId;
-        this.clientSecret = clientSecret;
-        this.tokenUrl = inSandbox ? "https://sandbox.orcid.org/oauth/token" : "https://orcid.org/oauth/token";
+        this(clientId, clientSecret,
+            inSandbox ? "https://sandbox.orcid.org/oauth/token" : "https://orcid.org/oauth/token");
     }
 
-    /**
-     * Exchanges authorization code for access token
-     */
+    OrcidTokenExchange(String clientId, String clientSecret, String tokenUrl) {
+        this.clientId = clientId;
+        this.clientSecret = clientSecret;
+        this.tokenUrl = tokenUrl;
+    }
+
     public OrcidTokenResponse exchangeCodeForToken(String authorizationCode) throws IOException {
         String formData = String.format(
             "client_id=%s&client_secret=%s&grant_type=authorization_code&code=%s",
@@ -39,9 +42,6 @@ public class OrcidTokenExchange {
         return makeTokenRequest(formData);
     }
 
-    /**
-     * Refreshes an access token using refresh token
-     */
     public OrcidTokenResponse refreshToken(String refreshToken) throws IOException {
         String formData = String.format(
             "client_id=%s&client_secret=%s&grant_type=refresh_token&refresh_token=%s",
@@ -58,6 +58,8 @@ public class OrcidTokenExchange {
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 
         try {
+            connection.setConnectTimeout(OrcidExternalOperationsUtil.CONNECT_TIMEOUT_MILLIS);
+            connection.setReadTimeout(OrcidExternalOperationsUtil.READ_TIMEOUT_MILLIS);
             connection.setRequestMethod("POST");
             connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
             connection.setRequestProperty("Accept", "application/json");
@@ -77,7 +79,6 @@ public class OrcidTokenExchange {
                     return parseTokenResponse(response);
                 }
             } else {
-                // Read error response
                 try (InputStream es = connection.getErrorStream();
                      BufferedReader reader = new BufferedReader(new InputStreamReader(es))) {
                     String errorResponse = reader.lines().collect(Collectors.joining());
@@ -125,9 +126,6 @@ public class OrcidTokenExchange {
         return value;
     }
 
-    /**
-     * Simple POJO for token response
-     */
     public static class TokenRejectedException extends IOException {
         public TokenRejectedException(String message) {
             super(message);

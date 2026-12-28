@@ -41,7 +41,12 @@ public class OrcidSyncNowHandler extends OrcidAbstractHandler {
         if (syncService.refreshTokenIfExpired(individualUri)) {
             String accessToken =
                 getBoundTokenForIndividual(individualUri, OrcidInternalOperationsUtil.ACCESS_TOKEN_PROPERTY);
-            syncService.syncOrcidIndividual(individualUri, accessToken);
+            if (accessToken == null) {
+                log.warn("Skipping manual sync for " + individualUri + ": ORCID push is not allowed or no access "
+                    + "token is stored.");
+            } else {
+                syncService.syncOrcidIndividual(individualUri, accessToken);
+            }
         } else {
             log.warn("Skipping manual sync for " + individualUri + ": ORCID access token expired and could not be "
                 + "refreshed.");

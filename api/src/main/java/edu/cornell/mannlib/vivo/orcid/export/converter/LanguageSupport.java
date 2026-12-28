@@ -43,7 +43,6 @@ public final class LanguageSupport {
             return candidateRank < currentRank;
         }
 
-        // Use the value to break ties so that the same data always gives the same output.
         return candidateValue.compareTo(currentValue) < 0;
     }
 

@@ -81,6 +81,7 @@ public class OrcidIntegrationController extends FreemarkerHttpServlet {
         throws IOException, ServletException {
         if (!isOrcidConfigured()) {
             show404NotFound(resp);
+            return;
         }
         if (PATHINFO_CALLBACK.equals(req.getPathInfo())) {
             if (req.getParameterMap().containsKey("state")) {
@@ -89,6 +90,7 @@ public class OrcidIntegrationController extends FreemarkerHttpServlet {
                 try {
                     new OrcidMemberCallbackHandler(new VitroRequest(req), resp).exec();
                 } catch (OrcidClientException e) {
+                    log.error("ORCID callback failed: " + e.getMessage(), e);
                     resp.sendError(SC_INTERNAL_SERVER_ERROR);
                 }
             }

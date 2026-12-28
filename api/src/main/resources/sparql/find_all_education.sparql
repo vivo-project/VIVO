@@ -10,10 +10,6 @@ PREFIX vcard:      <http://www.w3.org/2006/vcard/ns#>
 PREFIX bibo:       <http://purl.org/ontology/bibo/>
 PREFIX dcterms:    <http://purl.org/dc/terms/>
 
-# Loads education specific data for an already known batch of education URIs.
-#
-# %1$s - VALUES block binding ?resource to the URIs of the current batch.
-
 SELECT ?resource
        ?startDate
        ?startPrecision

@@ -134,21 +134,13 @@ public class OrcidInternalOperationsUtil {
         return iterAccessToken.hasNext() && iterOrcidId.hasNext();
     }
 
-    /**
-     * Checks if an item should be cleaned up based on its creation time and lifespan
-     *
-     * @param createdAt            Epoch seconds when the item was created
-     * @param lastsForSeconds      How long the item should last in seconds
-     * @param cleanupBufferSeconds Optional buffer seconds before actual expiration to trigger cleanup (default 0)
-     * @return true if the item should be cleaned up, false otherwise
-     */
     public static boolean shouldCleanup(long createdAt, int lastsForSeconds, Integer cleanupBufferSeconds) {
         if (createdAt <= 0) {
-            return true; // Invalid creation time, clean it up
+            return true;
         }
 
         if (lastsForSeconds <= 0) {
-            return true; // Zero or negative lifespan, clean it up immediately
+            return true;
         }
 
         int buffer = cleanupBufferSeconds != null ? cleanupBufferSeconds : 0;
@@ -158,9 +150,6 @@ public class OrcidInternalOperationsUtil {
         return currentTime > expirationTime;
     }
 
-    /**
-     * Overloaded method without buffer
-     */
     public static boolean shouldCleanup(long createdAt, int lastsForSeconds) {
         return shouldCleanup(createdAt, lastsForSeconds, 0);
     }
@@ -188,6 +177,10 @@ public class OrcidInternalOperationsUtil {
 
     @Nullable
     public static String decryptSecret(String encryptedText) {
+        if (encryptedText == null) {
+            return null;
+        }
+
         ConfigurationProperties props = ConfigurationProperties.getInstance();
         String base64Key = props.getProperty("orcid.secrets.encryptionKey");
 
@@ -203,7 +196,7 @@ public class OrcidInternalOperationsUtil {
             return new String(decryptedBytes);
         } catch (NoSuchAlgorithmException | BadPaddingException |
                  IllegalBlockSizeException | InvalidKeyException |
-                 NoSuchPaddingException e) {
+                 NoSuchPaddingException | IllegalArgumentException e) {
             return null;
         }
     }

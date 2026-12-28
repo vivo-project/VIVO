@@ -6,7 +6,7 @@ import edu.cornell.mannlib.vivo.orcid.export.OrcidExportDataLoader;
 import edu.cornell.mannlib.vivo.orcid.export.OrcidExportException;
 import edu.cornell.mannlib.vivo.orcid.export.model.common.BaseEntityDTO;
 
-// Create a new instance for each export run because instances keep batch data.
+// Use a new instance for each export run. An instance keeps batch data.
 public interface OrcidConverter<T extends BaseEntityDTO> {
 
     String getEndpoint();
