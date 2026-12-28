@@ -431,6 +431,17 @@ public class CoAuthorshipQueryRunner implements QueryRunner<CoAuthorshipData> {
 		return sparqlQuery;
 	}
 
+	/**
+	 * Same rule as the profile publication list: any non-empty hideFromDisplay
+	 * value on the ego's authorship hides that publication. Manage publications
+	 * writes the plain literal "true"; an empty value stays visible.
+	 */
+	private static final String EXCLUDE_HIDDEN_AUTHORSHIP =
+			"        FILTER NOT EXISTS {\n"
+			+ "            ?authorshipNode core:hideFromDisplay ?hideThis .\n"
+			+ "            FILTER (STR(?hideThis) != \"\")\n"
+			+ "        }\n";
+
 	private String generateEgoCoAuthorshipSparqlConstruct(String queryURI) {
 		String sparqlConstruct = QueryConstants.getSparqlPrefixQuery()
 				+ "PREFIX local: <http://localhost/>\n"
@@ -453,6 +464,7 @@ public class CoAuthorshipQueryRunner implements QueryRunner<CoAuthorshipData> {
 				+ "                core:relatedBy ?authorshipNode . \n"
 				+ "        ?authorshipNode rdf:type core:Authorship ;"
 				+ "                core:relates ?document . \n"
+				+ EXCLUDE_HIDDEN_AUTHORSHIP
 				+ "        ?document rdf:type <http://purl.obolibrary.org/obo/IAO_0000030> ; \n"
 				+ "                core:relatedBy ?coAuthorshipNode . \n"
 				+ "        ?coAuthorshipNode rdf:type core:Authorship ; \n"
@@ -467,6 +479,7 @@ public class CoAuthorshipQueryRunner implements QueryRunner<CoAuthorshipData> {
 				+ "                core:relatedBy ?authorshipNode . \n"
 				+ "        ?authorshipNode rdf:type core:Authorship ;"
 				+ "                core:relates ?document . \n"
+				+ EXCLUDE_HIDDEN_AUTHORSHIP
 				+ "        ?document rdf:type <http://purl.obolibrary.org/obo/IAO_0000030> ; \n"
 				+ "                core:relatedBy ?coAuthorshipNode . \n"
 				+ "        ?coAuthorshipNode rdf:type core:Authorship ; \n"
@@ -483,6 +496,7 @@ public class CoAuthorshipQueryRunner implements QueryRunner<CoAuthorshipData> {
                 + "                core:relatedBy ?authorshipNode . \n"
                 + "        ?authorshipNode rdf:type core:Authorship ;"
                 + "                core:relates ?document . \n"
+                + EXCLUDE_HIDDEN_AUTHORSHIP
                 + "        ?document core:dateTimeValue ?dateTimeValue . \n"
                 + "		   ?dateTimeValue core:dateTime ?publicationDate . \n"
                 + "    }\n"
