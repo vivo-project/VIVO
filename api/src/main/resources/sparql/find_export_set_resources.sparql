@@ -25,6 +25,6 @@ WHERE {
         FILTER ("%2$s" = "EMPLOYMENTS")
 
         <%1$s> vivo:relatedBy ?resource .
-        ?resource vitro:mostSpecificType vivo:FacultyPosition .
+        ?resource rdf:type vivo:Position .
     }
 }
