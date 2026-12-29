@@ -1,0 +1,50 @@
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix vivo:  <http://vivoweb.org/ontology/core#> .
+@prefix bibo:  <http://purl.org/ontology/bibo/> .
+@prefix obo:   <http://purl.obolibrary.org/obo/> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+@prefix foaf:  <http://xmlns.com/foaf/0.1/> .
+@prefix ex:    <http://example.org/individual/> .
+
+ex:work1 a bibo:AcademicArticle , bibo:Article , bibo:Document ;
+    rdfs:label "Naslov rada"@sr , "Work title"@en ;
+    bibo:doi "10.1234/abc" ;
+    vivo:dateTimeValue ex:workDate ;
+    vivo:relatedBy ex:authorship1 , ex:authorship2 , ex:editorship1 , ex:authorship3 .
+
+ex:workDate vivo:dateTime "2020-05-17T00:00:00"^^xsd:dateTime ;
+    vivo:dateTimePrecision vivo:yearMonthPrecision .
+
+ex:authorship1 a vivo:Authorship ;
+    vivo:rank 2 ;
+    vivo:relates ex:work1 , ex:person1 .
+
+ex:authorship2 a vivo:Authorship ;
+    vivo:rank 1 ;
+    vivo:relates ex:work1 , ex:person2 .
+
+ex:editorship1 a vivo:Editorship ;
+    vivo:rank 3 ;
+    vivo:relates ex:work1 , ex:person3 .
+
+ex:authorship3 a vivo:Authorship ;
+    vivo:rank 4 ;
+    vivo:relates ex:work1 , ex:person4 .
+
+ex:person1 a foaf:Person ;
+    rdfs:label "Petar Petrovic"@sr , "Peter Petrovic"@en ;
+    obo:ARG_2000028 ex:person1Vcard ;
+    vivo:orcidId <https://orcid.org/0000-0001-2345-6789> .
+
+ex:person1Vcard vcard:hasEmail ex:person1Email1 , ex:person1Email2 .
+ex:person1Email1 vcard:email "b@example.org" .
+ex:person1Email2 vcard:email "a@example.org" .
+
+ex:person2 a foaf:Person ;
+    rdfs:label "Ana Anic" .
+
+ex:person3 a foaf:Person ;
+    rdfs:label "Edward Editor" .
+
+ex:person4 a foaf:Person .
